@@ -1077,7 +1077,6 @@ $('#themeBtn').addEventListener('click', () => {
 });
 $('#backBtn').addEventListener('click', () => { if (history.length > 1) history.back(); else location.hash = '#/'; });
 
-render();
 setTimeout(playerBar, 300);
 
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
@@ -2011,3 +2010,6 @@ async function viewSettings() {
     toast('تم مسح البيانات المحفوظة');
   };
 }
+
+/* boot */
+render();
