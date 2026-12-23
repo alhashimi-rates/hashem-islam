@@ -489,6 +489,12 @@ async function viewSurah(n) {
   $('#fMinus').addEventListener('click', () => { settings.qfs = Math.max(18, settings.qfs - 2); store.set('qfs', settings.qfs); applyQfs(); });
 
   app.querySelectorAll('.ayah').forEach(card => {
+    card.querySelector('[data-act=play]').addEventListener('click', () => {
+      const a = +card.dataset.a;
+      audio.src = `https://everyayah.com/data/Alafasy_128kbps/${pad3(n)}${pad3(a)}.mp3`;
+      audio.play().catch(() => toast('تعذّر تشغيل الآية — تحقق من الاتصال'));
+      toast('جارٍ تشغيل الآية ' + a);
+    });
     card.querySelector('[data-act=copy]').addEventListener('click', () => {
       const a = +card.dataset.a;
       const ay = data.ayahs.find(x => x.a === a);
@@ -516,6 +522,7 @@ function ayahHTML(a, surah, showTaf, showTr) {
     ${a.f ? `<div class="tafsir" ${showTaf ? '' : 'hidden'}><span class="tafsir-label">التفسير الميسر</span>${esc(a.f)}</div>` : ''}
     ${a.e ? `<div class="trans" ${showTr ? '' : 'hidden'}><span class="tafsir-label">English — Saheeh International</span>${esc(a.e)}</div>` : ''}
     <div class="ayah-actions">
+      <button class="mini-btn" data-act="play">${icon('i-beads')} سماع</button>
       <button class="mini-btn" data-act="copy">${icon('i-copy')} نسخ</button>
       <button class="mini-btn" data-act="share">${icon('i-share')} مشاركة</button>
     </div>
