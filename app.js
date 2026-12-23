@@ -53,6 +53,13 @@ let timers = [];
 function clearTimers(){ timers.forEach(t=>clearInterval(t)); timers=[]; }
 
 const jsonCache = new Map();
+
+async function loadSurah(n) {
+  const b = Math.ceil(n / 20);
+  const bundle = await loadJSON('qb-' + b + '.json');
+  return bundle[String(n)];
+}
+
 async function loadJSON(path) {
   if (jsonCache.has(path)) return jsonCache.get(path);
   const p = fetch(path, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
@@ -453,7 +460,7 @@ async function viewSurah(n) {
   const idx = await loadJSON('q-index.json');
   const meta = idx.find(s => s.n === n);
   if (!meta) { app.innerHTML = emptyBox('السورة غير موجودة'); return; }
-  const data = await loadJSON(`q-${n}.json`);
+  const data = await loadSurah(n);
   store.set('lastRead', { n, name: meta.name });
   const showTaf = settings.tafsir, showTr = settings.trans;
 
@@ -1609,7 +1616,7 @@ async function viewTasmi3() {
 
 async function viewTasmi3Surah(n) {
   app.innerHTML = spinner();
-  const data = await loadJSON(`q-${n}.json`);
+  const data = await loadSurah(n);
   const supported = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
   let i = 0;
   const draw = () => {
