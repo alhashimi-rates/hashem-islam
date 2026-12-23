@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#0a3b2a"/>
+  <rect x="18" y="18" width="476" height="476" rx="82" fill="none" stroke="#c9a227" stroke-width="8"/>
+  <circle cx="256" cy="236" r="133" fill="#e3c778"/>
+  <circle cx="256" cy="236" r="133" fill="#0a3b2a" transform="translate(62,-24) scale(1)"/>
+  <path d="M352 150 l14 34 36 4 -27 25 8 36 -31-19 -31 19 8-36 -27-25 36-4z" fill="#e3c778"/>
+  <text x="256" y="430" font-family="serif" font-size="54" fill="#e3c778" text-anchor="middle">ألـحـلـيـم</text>
+</svg>
