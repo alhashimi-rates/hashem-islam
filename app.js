@@ -1867,28 +1867,33 @@ async function viewMushaf(page) {
   const idx = await loadJSON('q-index.json');
   page = Math.min(604, Math.max(1, page || 1));
   let surah = idx.filter(s => s.page <= page).pop() || idx[0];
-  const data = await loadJSON(`data/q/${surah.n}.json`);
+  const data = await loadSurah(surah.n);
   const ayahs = data.ayahs.filter(a => a.p === page);
   if (!ayahs.length) {
     const next = idx.find(s => s.page >= page);
     app.innerHTML = emptyBox('لا توجد آيات في هذه الصفحة', next ? 'جرّب صفحة ' + next.page : '');
     return;
   }
+  const juz = ayahs[0].j || 1;
   store.set('lastPos', { n: surah.n, name: surah.name, page, ayah: ayahs[0].a });
-  app.innerHTML = `<div class="page-head" style="display:flex;justify-content:space-between;align-items:center">
-      <div><h1 class="page-title">${esc(surah.name)}</h1><p class="page-sub">صفحة ${page} من ٦٠٤</p></div>
-      <a class="icon-btn" href="#/quran/${surah.n}">${icon('i-quran')}</a>
+  app.innerHTML = `
+    <div class="mushaf-bar">
+      <div class="mb-side"><span class="mb-title">${esc(surah.name.replace('سُورَةُ ', ''))}</span></div>
+      <div class="mb-mid">
+        <span class="mb-badge">الجزء ${juz}</span>
+      </div>
+      <div class="mb-side mb-icons">
+        <a class="mb-ic" href="#/search" aria-label="بحث">${icon('i-search')}</a>
+        <a class="mb-ic" href="#/quran/${surah.n}" aria-label="السورة">${icon('i-quran')}</a>
+      </div>
     </div>
     <div class="mushaf-page">
-      <div class="mushaf-orn"></div>
-      <div class="mushaf-text">${ayahs.map(a => `${esc(a.t)} <span class="mnum">﴿${a.a}﴾</span>`).join(' ')}</div>
-      <div class="mushaf-foot">${page}</div>
+      <div class="mushaf-text">${ayahs.map(a => `${esc(a.t)} <span class="mnum">${a.a}</span>`).join(' ')}</div>
+      <div class="mushaf-foot"><span>الجزء ${juz}</span><span class="mf-sep">•</span><span>صفحة ${page} من ٦٠٤</span></div>
     </div>
-    <div class="list" style="margin-top:12px">
-      <div class="pill-row" style="justify-content:space-between">
-        ${page > 1 ? `<a class="pill" href="#/mushaf/${page - 1}">الصفحة السابقة</a>` : ''}
-        ${page < 604 ? `<a class="pill" href="#/mushaf/${page + 1}">الصفحة التالية</a>` : ''}
-      </div>
+    <div class="mushaf-nav">
+      ${page > 1 ? `<a class="mnav-btn" href="#/mushaf/${page - 1}">${icon('i-back')} السابقة</a>` : '<span></span>'}
+      ${page < 604 ? `<a class="mnav-btn" href="#/mushaf/${page + 1}">التالية ${icon('i-back')}</a>` : '<span></span>'}
     </div>`;
   addPages(1);
 }
