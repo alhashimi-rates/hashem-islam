@@ -2018,6 +2018,7 @@ function viewStats() {
     </div>
     <div class="card card-pad">
       <div class="row-sub">آخر ٧ أيام</div>
+      ${total === 0 ? `<div class="chart-empty">لا قراءة مسجّلة بعد — ابدأ من المصحف وسيُحسب تلقائيًا</div>` : ''}
       <div class="chart">${days.map(d => `<div class="chart-col"><div class="chart-bar" style="height:${Math.round(d.v / max * 100)}%"></div><div class="chart-lbl">${esc(d.label)}</div></div>`).join('')}</div>
     </div>
     <div class="card card-pad" style="margin-top:10px">
