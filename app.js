@@ -565,26 +565,89 @@ async function viewAdhkarChapter(gid, cid) {
   const saved = store.get(key, null);
   const today = new Date().toDateString();
   const counts = (saved && saved.date === today) ? saved.vals : {};
-  app.innerHTML = `<div class="page-head"><h1 class="page-title">${esc(c.title)}</h1><p class="page-sub">${esc(g.title)} · ${c.items.length} ذكر</p></div>
-    <div id="dhikrList">${c.items.map((it, i) => dhikrHTML(it, i, counts[i] || 0)).join('')}</div>
-    <div class="notice">اضغط على العدّاد لتسجيل كل مرة. يُصفَّر العدّاد تلقائيًا في اليوم التالي.</div>`;
+  const snd = store.get('sound', true);
+  let i = 0, size = 22;
 
-  const list = $('#dhikrList');
-  list.addEventListener('click', ev => {
-    const btn = ev.target.closest('.count-btn');
-    if (!btn) return;
-    const card = btn.closest('.dhikr');
-    const i = +card.dataset.i;
-    const repeat = +card.dataset.r;
-    let cur = (counts[i] || 0) + 1;
-    if (cur > repeat) cur = repeat;
-    counts[i] = cur;
+  const draw = () => {
+    const it = c.items[i];
+    const n = counts[i] || 0;
+    const dots = Array.from({ length: Math.min(it.r, 33) }, (_, k) => `<i class="${k < Math.round(n / it.r * Math.min(it.r, 33)) ? 'on' : ''}"></i>`).join('');
+    app.innerHTML = `
+      <div class="adh-screen">
+        <div class="adh-top">
+          <div class="adh-head">
+            <button class="adh-ic" id="aClose" aria-label="رجوع">${icon('i-back')}</button>
+            <div class="adh-title">${esc(c.title)}</div>
+            <button class="adh-ic" id="aFont" aria-label="حجم الخط">أب</button>
+            <button class="adh-ic" id="aShare" aria-label="مشاركة">${icon('i-share')}</button>
+            <button class="adh-ic" id="aReset" aria-label="إعادة">${icon('i-minus')}</button>
+          </div>
+          <div class="adh-progress"><i style="width:${Math.round((i + 1) / c.items.length * 100)}%"></i></div>
+          <div class="adh-meta">
+            <span>الذكر ${i + 1} من ${c.items.length}</span>
+            <button id="aSkip" style="background:none;border:none;color:#f0c987;font-size:12.5px;font-family:inherit">تخطّي</button>
+          </div>
+        </div>
+        <div class="adh-body" id="aBody">
+          <div class="adh-card"><p style="font-size:${size}px">${esc(it.t)}</p></div>
+        </div>
+        <div class="adh-counter" id="aCounter">
+          <div class="adh-num" id="aNum">${n}</div>
+          <div class="adh-hint">من ${it.r} · اضغط للعدّ</div>
+          <div class="adh-dots" id="aDots">${dots}</div>
+        </div>
+        <div class="adh-bottom">
+          <button class="adh-play" id="aPlay" aria-label="استماع">${icon('i-plus')}</button>
+          <span class="adh-listen">استماع</span>
+          <div class="adh-nav">
+            <button id="aPrev" aria-label="السابق">${icon('i-back')}</button>
+            <button id="aNext" aria-label="التالي" style="transform:rotate(180deg)">${icon('i-back')}</button>
+          </div>
+        </div>
+      </div>`;
+    $('#aClose').onclick = () => { location.hash = '#/adhkar/' + gid; };
+    $('#aFont').onclick = () => { size = size >= 30 ? 18 : size + 4; draw(); };
+    $('#aShare').onclick = () => shareText(c.title, it.t);
+    $('#aReset').onclick = () => { counts[i] = 0; store.set(key, { date: today, vals: counts }); draw(); };
+    $('#aSkip').onclick = () => go(1);
+    $('#aPrev').onclick = () => go(-1);
+    $('#aNext').onclick = () => go(1);
+    $('#aPlay').onclick = () => speak(it.t, c.title);
+    $('#aCounter').onclick = tap;
+    const body = $('#aBody');
+    let sx = null;
+    body.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
+    body.addEventListener('touchend', e => {
+      if (sx == null) return;
+      const dx = e.changedTouches[0].clientX - sx;
+      if (Math.abs(dx) > 60) go(dx > 0 ? -1 : 1);
+      sx = null;
+    });
+  };
+  const go = (dir) => {
+    const next = i + dir;
+    if (next < 0) return;
+    if (next >= c.items.length) { toast('تم إنهاء الباب'); return; }
+    i = next; draw();
+  };
+  const tap = () => {
+    const it = c.items[i];
+    counts[i] = Math.min(it.r, (counts[i] || 0) + 1);
     store.set(key, { date: today, vals: counts });
-    btn.innerHTML = cur >= repeat ? `${icon('i-check')} تم (${cur}/${repeat})` : `${icon('i-beads')} ${cur}/${repeat}`;
-    btn.classList.toggle('done', cur >= repeat);
-    if (cur >= repeat && navigator.vibrate) navigator.vibrate(30);
-  });
+    if (snd) beep(counts[i] >= it.r ? 760 : 520, .06);
+    if (navigator.vibrate) navigator.vibrate(counts[i] >= it.r ? [30, 50, 30] : 12);
+    if (counts[i] >= it.r) { toast('تم'); setTimeout(() => go(1), 450); return; }
+    const num = $('#aNum'), dots = $('#aDots');
+    if (num) num.textContent = counts[i];
+    if (dots) {
+      const total = dots.children.length;
+      const on = Math.round(counts[i] / it.r * total);
+      [...dots.children].forEach((el, k) => el.classList.toggle('on', k < on));
+    }
+  };
+  draw();
 }
+
 function dhikrHTML(it, i, count) {
   const done = count >= it.r;
   return `<article class="dhikr" data-i="${i}" data-r="${it.r}">
