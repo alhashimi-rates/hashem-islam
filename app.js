@@ -2089,31 +2089,8 @@ async function viewMushaf(page) {
   }
   const juz = ayahs[0].j || 1;
   store.set('lastPos', { n: surah.n, name: surah.name, page, ayah: ayahs[0].a });
-  let body;
-  try {
-    if (document.fonts && document.fonts.load) { try { await document.fonts.load('22px "Amiri Quran"'); } catch (e) {} }
-    const mp = await mushafLines(page);
-    const firstN = +mp.surah;
-    const sm = idx.find(x => x.n === firstN);
-    if (sm) surah = sm;
-    const avail = Math.max(200, (app.clientWidth || 390) - 68);
-    const cvs = document.createElement('canvas').getContext('2d');
-    const fit = (txt) => {
-      let lo = 12, hi = 24;
-      for (let i = 0; i < 12; i++) {
-        const mid = (lo + hi) / 2;
-        cvs.font = mid + 'px "Amiri Quran", serif';
-        if (cvs.measureText(txt).width <= avail) lo = mid; else hi = mid;
-      }
-      return Math.floor(lo * 10) / 10;
-    };
-    body = `<div class="mushaf-lines">${mp.lines.map(line => {
-      const txt = line.map(w => w.t).join(' ');
-      return `<div class="ml">${line.map(w => w.end ? `<span class="mnum">${esc(w.t)}</span>` : esc(w.t)).join(' ')}</div>`;
-    }).join('')}</div>`;
-  } catch (e) {
-    body = `<div class="mushaf-text">${ayahs.map(a => `${esc(a.t)} <span class="mnum">${a.a}</span>`).join(' ')}</div>`;
-  }
+  const mpImg = (n) => `https://cdn.jsdelivr.net/gh/SakinaDevGroup/mushaf-madani-cdn@main/light/p${n}.png`;
+  const body = `<img class="mushaf-img" src="${mpImg(page)}" alt="صفحة ${page} من مصحف المدينة" decoding="async">`;
   app.innerHTML = `
     <div class="mushaf-bar"><a class="mb-index" href="#/index">الفهرس</a>
       <div class="mb-side"><span class="mb-title">${esc(surah.name.replace('سُورَةُ ', ''))}</span></div>
@@ -2133,6 +2110,18 @@ async function viewMushaf(page) {
       ${page > 1 ? `<a class="mnav-btn" href="#/mushaf/${page - 1}">${icon('i-back')} السابقة</a>` : '<span></span>'}
       ${page < 604 ? `<a class="mnav-btn" href="#/mushaf/${page + 1}">التالية ${icon('i-back')}</a>` : '<span></span>'}
     </div>`;
+  [page + 1, page + 2, page - 1].forEach(n => { if (n >= 1 && n <= 604) { const im = new Image(); im.src = mpImg(n); } });
+  const mpg = app.querySelector('.mushaf-page');
+  if (mpg) {
+    let sx = 0, sy = 0;
+    mpg.addEventListener('touchstart', e => { const t = e.touches[0]; sx = t.clientX; sy = t.clientY; }, { passive: true });
+    mpg.addEventListener('touchend', e => {
+      const t = e.changedTouches[0]; const dx = t.clientX - sx, dy = t.clientY - sy;
+      if (Math.abs(dx) < 55 || Math.abs(dy) > Math.abs(dx)) return;
+      if (dx < 0 && page < 604) location.hash = '#/mushaf/' + (page + 1);
+      else if (dx > 0 && page > 1) location.hash = '#/mushaf/' + (page - 1);
+    }, { passive: true });
+  }
   addPages(1);
 }
 
