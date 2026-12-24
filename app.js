@@ -2118,10 +2118,6 @@ async function viewMushaf(page) {
       ${page > 1 ? `<a class="mnav-btn" href="#/mushaf/${page - 1}">${icon('i-back')} السابقة</a>` : '<span></span>'}
       ${page < 604 ? `<a class="mnav-btn" href="#/mushaf/${page + 1}">التالية ${icon('i-back')}</a>` : '<span></span>'}
     </div>`;
-  fitMushafLines();
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitMushafLines());
-  setTimeout(fitMushafLines, 700);
-  setTimeout(fitMushafLines, 1800);
   addPages(1);
 }
 
