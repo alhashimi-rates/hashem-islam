@@ -2060,7 +2060,7 @@ function fitMushafLines() {
   if (!wrap) return;
   const lines = [...wrap.querySelectorAll('.ml')];
   if (!lines.length) return;
-  let size = 20;
+  let size = 19;
   wrap.style.fontSize = size + 'px';
   const fits = () => lines.every(l => l.scrollWidth <= l.clientWidth + 1);
   let guard = 0;
@@ -2110,6 +2110,9 @@ async function viewMushaf(page) {
       ${page < 604 ? `<a class="mnav-btn" href="#/mushaf/${page + 1}">التالية ${icon('i-back')}</a>` : '<span></span>'}
     </div>`;
   fitMushafLines();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitMushafLines());
+  setTimeout(fitMushafLines, 700);
+  setTimeout(fitMushafLines, 1800);
   addPages(1);
 }
 
