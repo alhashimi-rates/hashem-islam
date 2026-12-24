@@ -2109,8 +2109,7 @@ async function viewMushaf(page) {
     };
     body = `<div class="mushaf-lines">${mp.lines.map(line => {
       const txt = line.map(w => w.t).join(' ');
-      const fs = fit(txt);
-      return `<div class="ml" style="font-size:${fs}px">${line.map(w => w.end ? `<span class="mnum">${esc(w.t)}</span>` : esc(w.t)).join(' ')}</div>`;
+      return `<div class="ml">${line.map(w => w.end ? `<span class="mnum">${esc(w.t)}</span>` : esc(w.t)).join(' ')}</div>`;
     }).join('')}</div>`;
   } catch (e) {
     body = `<div class="mushaf-text">${ayahs.map(a => `${esc(a.t)} <span class="mnum">${a.a}</span>`).join(' ')}</div>`;
