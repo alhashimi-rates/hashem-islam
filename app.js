@@ -237,6 +237,7 @@ async function render() {
     if (a === 'dhikr') return viewDhikr();
     if (a === 'mushaf') return viewMushaf(+b || 1);
     if (a === 'learn-prayer') return viewLearnPrayer();
+    if (a === 'search') return viewSearch(parts.slice(1).join('/'));
     if (a === 'about') return viewAbout();
     if (a === 'settings') return viewSettings();
     if (a === 'more') return viewMore();
@@ -1919,10 +1920,10 @@ function viewLearnPrayer() {
   app.innerHTML = `<div class="page-head"><h1 class="page-title">تعليم الصلاة</h1><p class="page-sub">الوضوء والصلاة خطوة بخطوة</p></div>
     <div class="section-label">الوضوء</div>
     <div class="list">${WUDU_STEPS.map((s, i) => `
-      <div class="row"><div class="row-badge">${i + 1}</div><div class="row-main"><div class="row-title">${esc(s.t)}</div><div class="row-sub">${esc(s.d)}</div></div></div>`).join('')}</div>
+      <div class="row"><div class="step-art">${ART[WUDU_ART[i]] || ''}</div><div class="row-main"><div class="row-title">${i + 1}. ${esc(s.t)}</div><div class="row-sub">${esc(s.d)}</div></div></div>`).join('')}</div>
     <div class="section-label">الصلاة</div>
     <div class="list">${SALAH_STEPS.map((s, i) => `
-      <div class="row"><div class="row-badge">${i + 1}</div><div class="row-main"><div class="row-title">${esc(s.t)}</div><div class="row-sub">${esc(s.d)}</div></div></div>`).join('')}</div>
+      <div class="row"><div class="step-art">${ART[SALAH_ART[i]] || ''}</div><div class="row-main"><div class="row-title">${i + 1}. ${esc(s.t)}</div><div class="row-sub">${esc(s.d)}</div></div></div>`).join('')}</div>
     <div class="list" style="margin-top:12px">
       <button class="row" id="readSteps" style="width:100%;text-align:right"><div class="row-main"><div class="row-title">استمع للخطوات</div><div class="row-sub">قراءة صوتية للخطوات بالترتيب</div></div>${icon('i-beads','ic chev')}</button>
       <a class="row" href="#/fiqh/salah"><div class="row-main"><div class="row-title">تفصيل الصلاة من كتب الفقه</div><div class="row-sub">عمدة الفقه — كتاب الصلاة</div></div>${icon('i-back','ic chev')}</a>
@@ -2022,6 +2023,83 @@ async function viewSettings() {
     Object.keys(localStorage).filter(k => k.startsWith('alhalim:') && !['alhalim:theme', 'alhalim:qfs', 'alhalim:method', 'alhalim:loc', 'alhalim:bg'].includes(k)).forEach(k => localStorage.removeItem(k));
     toast('تم مسح البيانات المحفوظة');
   };
+}
+
+/* ---------------- illustrations ---------------- */
+const ART = {
+  niyyah: '<svg viewBox="0 0 100 100"><circle cx="50" cy="34" r="16"/><path d="M50 50v28M34 64h32"/><path d="M38 24c4-6 20-6 24 0" stroke-dasharray="4 4"/></svg>',
+  hands: '<svg viewBox="0 0 100 100"><path d="M30 62c0-12 4-26 8-30 3-3 6 0 6 5v-8c0-5 6-5 6 0v10c0-5 6-5 6 0v10c0-5 6-4 6 1v12c0 12-8 20-16 20s-16-8-16-20z"/><path d="M26 30c3 6 3 12 0 18M74 30c-3 6-3 12 0 18" stroke-dasharray="3 4"/></svg>',
+  mouth: '<svg viewBox="0 0 100 100"><circle cx="50" cy="46" r="20"/><path d="M38 52c6 8 18 8 24 0"/><path d="M50 26v-8"/></svg>',
+  nose: '<svg viewBox="0 0 100 100"><path d="M50 24c0 18 6 28 10 34-6 4-16 4-22 0 6-8 12-18 12-34z"/><circle cx="50" cy="64" r="3"/></svg>',
+  face: '<svg viewBox="0 0 100 100"><ellipse cx="50" cy="48" rx="20" ry="24"/><path d="M30 44h-6M76 44h-6M42 44h.1M58 44h.1M44 58c4 4 8 4 12 0"/></svg>',
+  arms: '<svg viewBox="0 0 100 100"><path d="M46 26v44M54 26v44"/><circle cx="30" cy="34" r="7"/><circle cx="70" cy="34" r="7"/><path d="M46 26h8M46 70h8"/></svg>',
+  head: '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="22"/><path d="M34 40c8-8 24-8 32 0" /><path d="M28 56c14 10 30 10 44 0"/></svg>',
+  ears: '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="20"/><path d="M28 44c-6 2-6 12 0 14M72 44c6 2 6 12 0 14"/></svg>',
+  feet: '<svg viewBox="0 0 100 100"><path d="M34 30c6 0 8 8 8 18s-2 22-8 22-8-12-8-22 2-18 8-18z"/><path d="M66 30c6 0 8 8 8 18s-2 22-8 22-8-12-8-22 2-18 8-18z"/><path d="M30 72h8M62 72h8"/></svg>',
+  stand: '<svg viewBox="0 0 100 100"><circle cx="50" cy="20" r="8"/><path d="M50 28v34M50 40l-14 8M50 40l14 8M50 62l-10 26M50 62l10 26"/></svg>',
+  ruku: '<svg viewBox="0 0 100 100"><circle cx="30" cy="42" r="8"/><path d="M36 46h30M66 46l10 18M66 46l6 22M44 50l-6 30"/><path d="M22 76h56" stroke-dasharray="3 4"/></svg>',
+  sujud: '<svg viewBox="0 0 100 100"><circle cx="28" cy="66" r="8"/><path d="M36 70h34M70 70l8-10M44 70l-4 14"/><path d="M20 86h64" stroke-dasharray="3 4"/></svg>',
+  sit: '<svg viewBox="0 0 100 100"><circle cx="36" cy="34" r="8"/><path d="M36 42v18M36 60h22M58 60l6-18M40 60l-8 20M62 60l10 20"/><path d="M18 84h64" stroke-dasharray="3 4"/></svg>',
+  salam: '<svg viewBox="0 0 100 100"><circle cx="50" cy="36" r="10"/><path d="M50 46v26M50 52l-14 10M50 52l14 10"/><path d="M30 22c8-8 32-8 40 0" stroke-dasharray="4 4"/></svg>',
+  takbir: '<svg viewBox="0 0 100 100"><circle cx="50" cy="26" r="9"/><path d="M50 35v30M50 44l-16-8M50 44l16-8M50 65l-10 24M50 65l10 24"/></svg>'
+};
+const WUDU_ART = ['niyyah', 'hands', 'mouth', 'nose', 'face', 'arms', 'head', 'ears', 'feet'];
+const SALAH_ART = ['takbir', 'stand', 'ruku', 'stand', 'sujud', 'sit', 'sujud', 'sit', 'salam'];
+
+/* ---------------- global search ---------------- */
+let SEARCH_INDEX = null;
+function normTxt(s) {
+  return String(s || '').replace(/[\u064B-\u0652\u0670\u06D6-\u06ED]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, ' ').toLowerCase();
+}
+async function buildSearchIndex() {
+  if (SEARCH_INDEX) return SEARCH_INDEX;
+  const idx = [];
+  const push = (title, snippet, href, sec) => idx.push({ t: title, s: snippet || '', href, sec });
+  const [qidx, adh, dua, had, nm, fiqh, lib, seer, proph] = await Promise.all([
+    loadJSON('q-index.json'), loadJSON('adhkar.json'), loadJSON('duas.json'), loadJSON('hadith.json'),
+    loadJSON('names.json'), loadJSON('fiqh.json'), loadJSON('library.json'), loadJSON('seerah.json'), loadJSON('prophets.json')
+  ]);
+  qidx.forEach(s => push('سورة ' + s.name, `${s.count} آية`, `#/quran/${s.n}`, 'القرآن'));
+  adh.groups.forEach(g => g.chapters.forEach(c => c.items.forEach(it => push(c.title, it.t.slice(0, 160), `#/adhkar/${g.id}/${c.id}`, 'الأذكار'))));
+  dua.quran.forEach((g, i) => g.items.forEach(it => push(it.title, it.text.slice(0, 160), `#/duas/q/${i}`, 'الأدعية')));
+  dua.hisn.forEach(g => g.chapters.forEach(c => c.items.forEach(it => push(c.title, it.t.slice(0, 160), `#/duas/h/${g.id}`, 'الأدعية'))));
+  had.items.forEach(h => push('حديث ' + h.n, h.t.slice(0, 160), `#/hadith/${h.n}`, 'الأحاديث'));
+  nm.forEach((n, i) => push(n.n, n.m.slice(0, 120), `#/names`, 'أسماء الله'));
+  fiqh.groups.forEach(g => g.chapters.forEach(c => c.entries.forEach(e => push(c.title, e.t.slice(0, 160), `#/fiqh/${g.id}/${c.id}`, 'الفقه'))));
+  lib.books.forEach(b => b.chapters.forEach(c => c.entries.forEach(e => push(c.title, e.t.slice(0, 160), `#/library/${b.id}/${c.id}`, 'المكتبة'))));
+  seer.battles.forEach(b => push(b.name, b.summary.slice(0, 160), `#/seerah/battle/${b.id}`, 'السيرة'));
+  seer.book.parts.forEach(p => p.entries.forEach(e => push(p.title, e.t.slice(0, 160), `#/seerah/book/${p.id}`, 'السيرة')));
+  proph.forEach(p => (p.raw.adult || []).forEach(c => push(p.name + ' — ' + (c.titleAr || ''), (c.contentAr || '').slice(0, 160), `#/prophets/${p.id}`, 'قصص الأنبياء')));
+  SEARCH_INDEX = idx.map(x => ({ ...x, n: normTxt(x.t + ' ' + x.s) }));
+  return SEARCH_INDEX;
+}
+async function viewSearch(term) {
+  const q = term || '';
+  app.innerHTML = `<div class="page-head"><h1 class="page-title">البحث</h1><p class="page-sub">بحث في كل الأقسام والكتب والأحاديث والأذكار</p></div>
+    <div class="search">${icon('i-search')}<input id="gq" type="search" placeholder="اكتب كلمة أو جزءًا من آية أو حديث" value="${esc(q)}" autocomplete="off"></div>
+    <div id="gres">${spinner()}</div>`;
+  const input = $('#gq');
+  let index;
+  try { index = await buildSearchIndex(); } catch (e) { $('#gres').innerHTML = emptyBox('تعذّر تحميل فهرس البحث'); return; }
+  const run = () => {
+    const t = normTxt(input.value.trim());
+    const box = $('#gres');
+    if (!t || t.length < 2) { box.innerHTML = emptyBox('اكتب حرفين على الأقل للبحث', 'مثال: صبر، جنة، الوضوء، العفاسي'); return; }
+    const hits = index.filter(x => x.n.includes(t)).slice(0, 60);
+    if (!hits.length) { box.innerHTML = emptyBox('لا نتائج'); return; }
+    const groups = {};
+    hits.forEach(h => { (groups[h.sec] = groups[h.sec] || []).push(h); });
+    box.innerHTML = Object.entries(groups).map(([sec, list]) => `
+      <div class="section-label">${esc(sec)} (${list.length})</div>
+      <div class="list">${list.slice(0, 12).map(h => `
+        <a class="row" href="${h.href}">
+          <div class="row-main"><div class="row-title">${esc(h.t)}</div><div class="row-sub">${esc(h.s.slice(0, 90))}…</div></div>
+          ${icon('i-back', 'ic chev')}
+        </a>`).join('')}</div>`).join('');
+  };
+  input.addEventListener('input', run);
+  if (q) run(); else { $('#gres').innerHTML = emptyBox('اكتب حرفين على الأقل للبحث', 'مثال: صبر، جنة، الوضوء'); }
+  input.focus();
 }
 
 /* boot */
