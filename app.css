@@ -433,6 +433,6 @@ img.avatar{object-fit:cover;background:var(--bg-2)}
 .chart-empty{text-align:center;color:var(--muted);font-size:12.5px;padding:26px 0}
 
 /* line-accurate mushaf page (Quran.com line numbers) */
-.mushaf-lines{display:block;overflow:visible;font-family:'Amiri Quran',serif;font-size:21px;line-height:2.2;color:#1c2b22;letter-spacing:0;word-spacing:0;direction:rtl;padding:4px 2px}
-.mushaf-lines .ml{text-align:justify;text-align-last:justify;text-justify:inter-word;margin:0 0 2px;padding:0;white-space:normal;width:100%}
+.mushaf-lines{display:block;overflow:visible;font-family:'Amiri Quran',serif;font-size:22px;line-height:2.25;color:#1c2b22;letter-spacing:0;word-spacing:0;direction:rtl;padding:4px 2px}
+.mushaf-lines .ml{text-align:right;text-align-last:right;margin:0 0 4px;padding:0;white-space:normal;width:100%}
 [data-theme="dark"] .mushaf-lines{color:#e6efe9}
