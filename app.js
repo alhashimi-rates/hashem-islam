@@ -313,6 +313,7 @@ function hijriPartsNow() {
 const HIJRI_MONTHS = ['محرم', 'صفر', 'ربيع الأول', 'ربيع الآخر', 'جمادى الأولى', 'جمادى الآخرة', 'رجب', 'شعبان', 'رمضان', 'شوال', 'ذو القعدة', 'ذو الحجة'];
 const GREG_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
 const AR_DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+const AR_DAY_LETTERS = ['ح', 'ن', 'ث', 'ر', 'خ', 'ج', 'س'];
 
 function tilesHTML(list) {
   return `<div class="grid">${list.map(s => `
@@ -347,8 +348,8 @@ async function viewHome() {
     <div class="prayed-card">
       <p class="prayed-q" id="prayedQ">هل صليت الصلاة الحالية في وقتها؟</p>
       <div class="prayed-btns">
-        <button class="prayed-btn yes" id="pYes" aria-label="صليت في وقتها">✓</button>
-        <button class="prayed-btn no" id="pNo" aria-label="لم أصلّ في وقتها">✗</button>
+        <button class="prayed-btn yes" id="pYes" aria-label="صليت في وقتها">${icon('i-check')}</button>
+        <button class="prayed-btn no" id="pNo" aria-label="لم أصلّ في وقتها">${icon('i-close')}</button>
       </div>
     </div>
 
@@ -1211,7 +1212,7 @@ function viewTasbih() {
       <div class="tasbih-stat"><b id="tCycles">${s.cycles}</b><span>عدد الدورات</span></div>
     </div>
     <div class="tasbih-chips">
-      <span class="chip-pill">${icon('i-star')} <b id="tProg">${s.count} / ${d.target}</b> 🏆</span>
+      <span class="chip-pill">${icon('i-star')} <b id="tProg">${s.count} / ${d.target}</b></span>
       <span class="chip-pill">${icon('i-check')} <b id="tStreak">${s.streak || 1}</b> يوم</span>
     </div>
     <div class="tasbih-actions">
@@ -1220,7 +1221,7 @@ function viewTasbih() {
       <button class="ta-btn ${s.vibrate ? 'on' : ''}" id="tVib"><span class="ta-ic">${icon('i-share')}</span>اهتزاز</button>
       <button class="ta-btn" id="tReset"><span class="ta-ic">${icon('i-minus')}</span>إعادة</button>
     </div>
-    <div class="dhikr-tabs" id="tTabs">${TASBIH_DHIKR.map((x, i) => `<button class="dhikr-tab ${i === s.idx ? 'active' : ''}" data-i="${i}">${esc(x.t.replace(/[\u064B-\u0652]/g, ''))}</button>`).join('')}</div>
+    <div class="dhikr-tabs tasbih-tabs" id="tTabs">${TASBIH_DHIKR.map((x, i) => `<button class="dhikr-tab ${i === s.idx ? 'active' : ''}" data-i="${i}">${esc(x.t.replace(/[\u064B-\u0652]/g, ''))}</button>`).join('')}</div>
     <div class="ring-wrap">
       <button class="ring" id="ring" aria-label="اضغط للتسبيح">
         <svg viewBox="0 0 200 200"><g id="dots"></g></svg>
@@ -1563,7 +1564,7 @@ function viewHabits() {
     const d = new Date(); d.setDate(d.getDate() - i);
     const k = dayKey(d);
     const v = all[k] || {};
-    days.push({ k, label: AR_DAYS[d.getDay()].slice(0, 3), count: Object.values(v).filter(Boolean).length });
+    days.push({ k, label: AR_DAY_LETTERS[d.getDay()], count: Object.values(v).filter(Boolean).length });
   }
   app.innerHTML = `<div class="page-head"><h1 class="page-title">العادات</h1><p class="page-sub">متابعة يومية لأعمالك</p></div>
     <div class="card card-pad">
@@ -1957,8 +1958,15 @@ async function viewQibla() {
   // nearest mosque via Overpass
   const q = `[out:json][timeout:20];(node["amenity"="place_of_worship"]["religion"="muslim"](around:3000,${loc.lat},${loc.lon});way["amenity"="place_of_worship"]["religion"="muslim"](around:3000,${loc.lat},${loc.lon}););out center 20;`;
   try {
-    const r = await fetch('https://overpass-api.de/api/interpreter', { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
-    const j = await r.json();
+    let j = { elements: [] };
+    for (const host of ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter']) {
+      try {
+        const r = await fetch(host, { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
+        if (!r.ok) continue;
+        const t = await r.json();
+        if (t && t.elements) { j = t; break; }
+      } catch (err) { /* try next mirror */ }
+    }
     const els = (j.elements || []).map(e => ({ name: (e.tags && (e.tags.name || e.tags['name:ar'])) || 'مسجد', lat: e.lat || (e.center && e.center.lat), lon: e.lon || (e.center && e.center.lon) })).filter(e => e.lat);
     els.forEach(e => e.d = haversine(loc.lat, loc.lon, e.lat, e.lon));
     els.sort((a, b) => a.d - b.d);
@@ -1974,7 +1982,7 @@ async function viewQibla() {
       app.appendChild(list);
     }
   } catch (e) {
-    const badge = $('#mosqueBadge'); if (badge) badge.textContent = 'تعذّر جلب بيانات المساجد';
+    const badge = $('#mosqueBadge'); if (badge) badge.textContent = 'بيانات المساجد غير متاحة الآن';
   }
   if (window.DeviceOrientationEvent) {
     const onOrient = ev => {
@@ -1995,7 +2003,7 @@ function viewStats() {
   for (let i = 6; i >= 0; i--) {
     const d = new Date(); d.setDate(d.getDate() - i);
     const k = dayKey(d);
-    days.push({ k, label: AR_DAYS[d.getDay()].slice(0, 3), v: s[k] || 0 });
+    days.push({ k, label: AR_DAY_LETTERS[d.getDay()], v: s[k] || 0  });
   }
   const total = days.reduce((a, b) => a + b.v, 0);
   const max = Math.max(1, ...days.map(d => d.v));
@@ -2015,7 +2023,7 @@ function viewStats() {
     <div class="card card-pad" style="margin-top:10px">
       <div class="row-sub">سجل الصلوات — اليوم</div>
       <div class="pt-grid" style="margin-top:8px">${PRAYER_KEYS.filter(([k]) => k !== 'Sunrise').map(([k, name]) => `
-        <div class="pt ${prayers[k] === 'yes' ? 'next' : ''}"><span class="pt-name">${name}</span><span class="pt-time" style="font-size:13px">${prayers[k] === 'yes' ? '✓ في وقتها' : prayers[k] === 'no' ? '✗' : '—'}</span></div>`).join('')}</div>
+        <div class="pt ${prayers[k] === 'yes' ? 'next' : ''}"><span class="pt-name">${name}</span><span class="pt-time" style="font-size:13px">${prayers[k] === 'yes' ? icon('i-check') + ' في وقتها' : prayers[k] === 'no' ? icon('i-close') : '—'}</span></div>`).join('')}</div>
     </div>
     <div class="list" style="margin-top:12px">
       <a class="row" href="#/quran"><div class="row-main"><div class="row-title">زد في قراءتك</div><div class="row-sub">يُحسب ما تقرأه تلقائيًا</div></div>${icon('i-back','ic chev')}</a>

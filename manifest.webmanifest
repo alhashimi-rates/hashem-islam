@@ -1,6 +1,6 @@
 {
-  "name": "༺☪ ألـحـلـيـم ☪༻ — كل ما يخص المسلم",
-  "short_name": "ألـحـلـيـم",
+  "name": "الحليم — كل ما يخص المسلم",
+  "short_name": "الحليم",
   "description": "تطبيق إسلامي شامل: القرآن مع التفسير والترجمة، الأذكار، الأدعية، مواقيت الصلاة والقبلة، أسماء الله الحسنى، السيرة، الفقه، الأحاديث، المناسبات، والمكتبة، مع مشغل تلاوات وأذان.",
   "lang": "ar",
   "dir": "rtl",
@@ -8,11 +8,25 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f3eddd",
-  "theme_color": "#0a3b2a",
+  "background_color": "#f5f2ec",
+  "theme_color": "#f5f2ec",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" },
-    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
   ]
 }
