@@ -2044,7 +2044,7 @@ async function mushafLines(page) {
   (j.verses || []).forEach(v => {
     (v.words || []).forEach(w => {
       const ln = w.line_number || 1;
-      (lines[ln] = lines[ln] || []).push({ t: w.text_uthmani || '', end: w.char_type_name === 'end' });
+      (lines[ln] = lines[ln] || []).push({ t: (w.text_uthmani || '').replace(/\s+/g, ' ').trim(), end: w.char_type_name === 'end' });
     });
   });
   const out = {
@@ -2091,11 +2091,27 @@ async function viewMushaf(page) {
   store.set('lastPos', { n: surah.n, name: surah.name, page, ayah: ayahs[0].a });
   let body;
   try {
+    if (document.fonts && document.fonts.load) { try { await document.fonts.load('22px "Amiri Quran"'); } catch (e) {} }
     const mp = await mushafLines(page);
     const firstN = +mp.surah;
     const sm = idx.find(x => x.n === firstN);
     if (sm) surah = sm;
-    body = `<div class="mushaf-lines">${mp.lines.map(line => `<div class="ml">${line.map(w => w.end ? `<span class="mnum">${esc(w.t)}</span>` : esc(w.t)).join(' ')}</div>`).join('')}</div>`;
+    const avail = Math.max(200, (app.clientWidth || 390) - 68);
+    const cvs = document.createElement('canvas').getContext('2d');
+    const fit = (txt) => {
+      let lo = 12, hi = 24;
+      for (let i = 0; i < 12; i++) {
+        const mid = (lo + hi) / 2;
+        cvs.font = mid + 'px "Amiri Quran", serif';
+        if (cvs.measureText(txt).width <= avail) lo = mid; else hi = mid;
+      }
+      return Math.floor(lo * 10) / 10;
+    };
+    body = `<div class="mushaf-lines">${mp.lines.map(line => {
+      const txt = line.map(w => w.t).join(' ');
+      const fs = fit(txt);
+      return `<div class="ml" style="font-size:${fs}px">${line.map(w => w.end ? `<span class="mnum">${esc(w.t)}</span>` : esc(w.t)).join(' ')}</div>`;
+    }).join('')}</div>`;
   } catch (e) {
     body = `<div class="mushaf-text">${ayahs.map(a => `${esc(a.t)} <span class="mnum">${a.a}</span>`).join(' ')}</div>`;
   }
