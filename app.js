@@ -1334,6 +1334,7 @@ async function ensureReciters() {
   if (!REC) REC = await loadJSON(RECITERS_URL);
   if (!Object.keys(RIMGS).length) { try { RIMGS = await loadJSON('reciter-imgs.json'); } catch (e) { RIMGS = {}; } }
   if (!REC_SURAH_NAMES.length) { const idx = await loadJSON('q-index.json'); REC_SURAH_NAMES = idx.map(s => s.name.replace('سُورَةُ ', '')); }
+  if (!REC._photosFirst) { REC = REC.slice().sort((a, b) => (RIMGS[String(b.id)] ? 1 : 0) - (RIMGS[String(a.id)] ? 1 : 0)); REC._photosFirst = true; }
   return REC;
 }
 function reciterAvatar(r, cls) {
