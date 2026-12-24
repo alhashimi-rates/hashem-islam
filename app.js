@@ -238,6 +238,11 @@ async function render() {
     if (a === 'mushaf') return viewMushaf(+b || 1);
     if (a === 'learn-prayer') return viewLearnPrayer();
     if (a === 'search') return viewSearch(parts.slice(1).join('/'));
+    if (a === 'zakat') return viewZakat();
+    if (a === 'qada') return viewQada();
+    if (a === 'hajj') return viewHajj();
+    if (a === 'dua-wall') return viewDuaWall();
+    if (a === 'kids') return b ? viewKidsSurah(+b) : viewKids();
     if (a === 'about') return viewAbout();
     if (a === 'settings') return viewSettings();
     if (a === 'more') return viewMore();
@@ -1502,30 +1507,6 @@ async function viewAdhan() {
   };
 }
 /* ---------------- tools hub ---------------- */
-function viewTools() {
-  app.innerHTML = `<div class="page-head" style="display:flex;justify-content:space-between;align-items:center">
-      <div><h1 class="page-title">أدوات المسلم</h1><p class="page-sub">أدوات تعينك على الطاعة والمداومة</p></div>
-      <a class="icon-btn" href="#/settings">${icon('i-gear')}</a>
-    </div>
-    <div class="tool-hero">
-      <span class="th-chip">مميز</span>
-      <h3>تسميع</h3>
-      <p>سمّع من حفظك، ويتابعك التطبيق وينبّهك للأخطاء.</p>
-      <a href="#/tasmi3"><button>افتح</button></a>
-    </div>
-    <div class="tool-grid">
-      <a class="tool-card" href="#/khatma"><div class="tc-ic">${icon('i-quran')}</div><h4>الختمة</h4><p>اختم القرآن في الموعد الذي تختاره.</p></a>
-      <a class="tool-card" href="#/habits"><div class="tc-ic">${icon('i-star')}</div><h4>العادات</h4><p>عاداتك في القراءة والأذكار، في رسوم.</p></a>
-      <a class="tool-card" href="#/quiz"><span class="tc-badge">أسبوعي</span><div class="tc-ic">${icon('i-info')}</div><h4>المسابقة الأسبوعية</h4><p>١٠ أسئلة كل أسبوع، ونتيجتك تُحفظ.</p></a>
-      <a class="tool-card" href="#/prophets"><div class="tc-ic">${icon('i-scroll')}</div><h4>قصص الأنبياء</h4><p>٢٥ قصة كاملة مع الاستماع.</p></a>
-      <a class="tool-card" href="#/learn-prayer"><div class="tc-ic">${icon('i-mosque')}</div><h4>تعليم الصلاة</h4><p>الوضوء والصلاة خطوة بخطوة.</p></a>
-      <a class="tool-card" href="#/dhikr"><span class="tc-badge">جديد</span><div class="tc-ic">${icon('i-beads')}</div><h4>تذكار من المصحف</h4><p>آية وتذكار كل يوم.</p></a>
-    </div>
-    <div class="section-label">المسبحة</div>
-    <a class="read-card" href="#/tasbih"><div class="read-thumb">${icon('i-beads')}</div>
-      <div class="read-main"><div class="read-title">المسبحة الإلكترونية</div><div class="read-sub">عدّاد التسبيح مع الأذكار والدورات</div></div>${icon('i-back','ic chev')}</a>`;
-}
-
 /* ---------------- khatma ---------------- */
 function viewKhatma() {
   const k = store.get('khatma', null);
@@ -2024,6 +2005,11 @@ async function viewSettings() {
   app.innerHTML = `<div class="page-head"><h1 class="page-title">الإعدادات</h1></div>
     <div class="section-label">الثيم</div>
     <div class="pill-row" id="themes">${THEMES.map(t => `<button class="pill ${settings.theme === t.id ? 'active' : ''}" data-theme="${t.id}">${esc(t.name)}</button>`).join('')}</div>
+    <div class="section-label">الصوت والاهتزاز</div>
+    <div class="card card-pad" style="display:flex;align-items:center;justify-content:space-between">
+      <div><div class="row-title">صوت العدّاد</div><div class="row-sub">نقرة مع كل تسبيحة أو ذكر</div></div>
+      <button class="count-btn ${store.get('sound', true) ? 'done' : ''}" id="sndToggle">${store.get('sound', true) ? 'مفعّل' : 'مغلق'}</button>
+    </div>
     <div class="section-label">خلفية التطبيق</div>
     <div class="pill-row" id="bgs">${BGS.map(b => `<button class="pill ${bg === b.id ? 'active' : ''}" data-bg="${b.id}">${esc(b.name)}</button>`).join('')}</div>
     <div class="section-label">حجم خط القرآن</div>
@@ -2049,6 +2035,7 @@ async function viewSettings() {
     <div class="section-label">البيانات</div>
     <div class="list"><button class="row" id="clearBtn" style="width:100%;text-align:right"><div class="row-main"><div class="row-title">مسح البيانات المحفوظة</div><div class="row-sub">الموضع والعدادات والمواقيت المخزنة</div></div></button></div>`;
 
+  $('#sndToggle').onclick = () => { const v = !store.get('sound', true); store.set('sound', v); beep(600, .06); viewSettings(); };
   $('#themes').onclick = e => { const b = e.target.closest('.pill'); if (!b) return; settings.theme = b.dataset.theme; store.set('theme', settings.theme); applyTheme(); viewSettings(); };
   $('#bgs').onclick = e => { const b = e.target.closest('.pill'); if (!b) return; store.set('bg', b.dataset.bg); applyBg(); viewSettings(); };
   $('#fsPlus').onclick = () => { settings.qfs = Math.min(40, settings.qfs + 2); store.set('qfs', settings.qfs); applyQfs(); viewSettings(); };
@@ -2181,6 +2168,197 @@ async function viewSearch(term) {
   buildSearchExt().then(() => { if (input.value.trim().length >= 2) run(); });
   if (q) run(); else { $('#gres').innerHTML = emptyBox('اكتب حرفين على الأقل للبحث', 'مثال: صبر، جنة، الوضوء'); }
   input.focus();
+}
+
+/* ---------------- tools hub v2 ---------------- */
+function toolCard(href, ic, title, desc, badge) {
+  return `<a class="tool-card" href="${href}">${badge ? `<span class="tc-badge">${badge}</span>` : ''}
+    <div class="tc-ic">${icon(ic)}</div><h4>${esc(title)}</h4><p>${esc(desc)}</p></a>`;
+}
+function featureCard(href, ic, title, desc, label) {
+  return `<a class="tool-hero" href="${href}" style="display:block">
+    <span class="th-chip">${esc(label || 'مميز')}</span>
+    <h3>${esc(title)}</h3><p>${esc(desc)}</p>
+    <span class="hero-btn" style="background:#fff;color:#5a3320;margin-top:14px">افتح</span></a>`;
+}
+function viewTools() {
+  app.innerHTML = `
+    <div class="page-head" style="display:flex;justify-content:space-between;align-items:center">
+      <div><h1 class="page-title">أدوات المسلم</h1><p class="page-sub">كل الأدوات في مكان واحد</p></div>
+      <a class="icon-btn" href="#/settings">${icon('i-gear')}</a>
+    </div>
+    ${featureCard('#/tasmi3', 'i-quote', 'تسميع', 'اقرأ من حفظك، ويقارن التطبيق تلاوتك بالنص كلمة بكلمة.', 'مميز')}
+
+    <div class="section-label">الصلاة والعبادات</div>
+    <div class="tool-grid">
+      ${toolCard('#/learn-prayer', 'i-mosque', 'كيفية الصلاة', 'الوضوء والصلاة خطوة بخطوة برسومات.')}
+      ${toolCard('#/prayer/month', 'i-calendar', 'مواعيد الصلاة الشهري', 'جدول الشهر كامل، قابل للطباعة.')}
+      ${toolCard('#/hajj', 'i-scroll', 'دليل الحج والعمرة', 'المناسك خطوة بخطوة من كتب الفقه.')}
+      ${toolCard('#/zakat', 'i-scale', 'حاسبة الزكاة', 'مال وذهب وفضة وزروع وتجارة.')}
+      ${toolCard('#/qada', 'i-books', 'قضاء رمضان', 'عدّاد الأيام التي عليك.')}
+      ${toolCard('#/munaasabat', 'i-star', 'المناسبات الإسلامية', 'الأشهر الحرم والمناسبات.')}
+    </div>
+
+    <div class="section-label">الحديث والعلم</div>
+    <div class="tool-grid">
+      ${toolCard('#/hadith', 'i-quote', 'الأحاديث', 'الأربعون النووية بشرحها.')}
+      ${toolCard('#/search', 'i-search', 'بحث في السنة', 'ابحث في الأحاديث والأذكار والأدعية.')}
+      ${toolCard('#/library', 'i-books', 'المكتبة', 'التوبة وفضائل الأعمال وأقوال العلماء.')}
+      ${toolCard('#/prophets', 'i-scroll', 'الموسوعات', 'قصص الأنبياء كاملة بالاستماع.')}
+    </div>
+
+    <div class="section-label">المتابعة</div>
+    <div class="tool-grid">
+      ${toolCard('#/habits', 'i-star', 'العادات', 'قراءتك وأذكارك في رسوم.')}
+      ${toolCard('#/stats', 'i-scroll', 'الإحصائيات', 'صفحاتك وصلواتك يومًا بيوم.')}
+      ${toolCard('#/khatma', 'i-quran', 'الختمة', 'اختم القرآن في المدة التي تختارها.')}
+      ${toolCard('#/dua-wall', 'i-hands', 'مجتمع الدعاء', 'أدعيتك الخاصة ومشاركتها.')}
+    </div>
+
+    <div class="section-label">الأطفال</div>
+    <div class="tool-grid">
+      ${toolCard('#/kids', 'i-quran', 'القرآن للأطفال', 'قصار السور بالصوت والخط الكبير.')}
+      ${toolCard('#/quiz', 'i-info', 'المسابقة الأسبوعية', '١٠ أسئلة كل أسبوع.')}
+    </div>`;
+}
+
+/* ---------------- zakat ---------------- */
+function viewZakat() {
+  const z = store.get('zakat', { cash: '', gold: '', goldPrice: '', silver: '', silverPrice: '', trade: '', debts: '' });
+  app.innerHTML = `<div class="page-head"><h1 class="page-title">حاسبة الزكاة</h1><p class="page-sub">زكاة المال والذهب والفضة والتجارة — ٢.٥٪</p></div>
+    <div class="card card-pad">
+      ${[['cash', 'النقود والمدخرات', 'المبلغ المتوفر لديك'], ['gold', 'الذهب (جرام)', 'وزن الذهب'], ['goldPrice', 'سعر جرام الذهب', 'سعر اليوم'], ['silver', 'الفضة (جرام)', 'وزن الفضة'], ['silverPrice', 'سعر جرام الفضة', 'سعر اليوم'], ['trade', 'عروض التجارة', 'قيمة البضاعة'], ['debts', 'ديون عليك', 'تُخصم من المال']].map(([k, t, p]) => `
+        <div style="margin-bottom:12px">
+          <label class="row-sub" style="display:block;margin-bottom:4px">${esc(t)} — ${esc(p)}</label>
+          <input class="zinput" data-k="${k}" type="number" inputmode="decimal" value="${esc(z[k] || '')}" placeholder="0" style="width:100%;padding:12px 14px;border-radius:14px;border:none;background:var(--bg-2);font-family:inherit;font-size:15px;color:var(--ink)">
+        </div>`).join('')}
+    </div>
+    <div class="card card-pad" style="margin-top:12px;text-align:center">
+      <div class="row-sub">إجمالي المال الخاضع للزكاة</div>
+      <div class="big-num" id="zTotal">0</div>
+      <div class="row-sub">الزكاة الواجبة (٢.٥٪)</div>
+      <div class="big-num" id="zDue" style="color:var(--green)">0</div>
+      <div class="notice" style="margin-top:10px">النصاب يعادل ٨٥ جرام ذهب أو ٥٩٥ جرام فضة. الحاسبة تقديرية — راجع أهل العلم لحالتك.</div>
+    </div>`;
+  const calc = () => {
+    const v = {};
+    app.querySelectorAll('.zinput').forEach(i => v[i.dataset.k] = parseFloat(i.value) || 0);
+    store.set('zakat', v);
+    const total = (v.cash || 0) + (v.gold || 0) * (v.goldPrice || 0) + (v.silver || 0) * (v.silverPrice || 0) + (v.trade || 0) - (v.debts || 0);
+    const due = Math.max(0, total) * 0.025;
+    $('#zTotal').textContent = Math.max(0, total).toLocaleString('ar-EG', { maximumFractionDigits: 2 });
+    $('#zDue').textContent = due.toLocaleString('ar-EG', { maximumFractionDigits: 2 });
+  };
+  app.querySelectorAll('.zinput').forEach(i => i.addEventListener('input', calc));
+  calc();
+}
+
+/* ---------------- qada ---------------- */
+function viewQada() {
+  const q = store.get('qada', { days: 0, done: 0 });
+  app.innerHTML = `<div class="page-head"><h1 class="page-title">قضاء رمضان</h1><p class="page-sub">متابعة الأيام التي عليك</p></div>
+    <div class="card card-pad" style="text-align:center">
+      <div class="row-sub">الأيام المتبقية</div>
+      <div class="big-num" id="qLeft">${Math.max(0, q.days - q.done)}</div>
+      <div class="row-sub">من أصل ${q.days} يومًا · قضيت ${q.done}</div>
+      <div style="display:flex;gap:10px;justify-content:center;margin-top:14px">
+        <button class="count-btn" id="qMinus">− يوم</button>
+        <button class="count-btn" id="qPlus">+ يوم</button>
+      </div>
+    </div>
+    <div class="list" style="margin-top:12px"><a class="row" href="#/fiqh/sawm"><div class="row-main"><div class="row-title">أحكام الصيام</div><div class="row-sub">من كتاب عمدة الفقه</div></div>${icon('i-back','ic chev')}</a></div>`;
+  const save = () => store.set('qada', q);
+  $('#qPlus').onclick = () => { q.days++; q.done = Math.min(q.done, q.days); save(); viewQada(); };
+  $('#qMinus').onclick = () => { q.days = Math.max(0, q.days - 1); q.done = Math.min(q.done, q.days); save(); viewQada(); };
+  const card = app.querySelector('.card');
+  card.addEventListener('click', e => { if (e.target.closest('button')) return; if (q.done < q.days) { q.done++; save(); viewQada(); } });
+}
+
+/* ---------------- hajj guide ---------------- */
+async function viewHajj() {
+  app.innerHTML = spinner();
+  const d = FIQH || await loadJSON('fiqh.json');
+  FIQH = d;
+  const g = d.groups.find(x => x.id === 'hajj');
+  const ch = g && g.chapters[0];
+  if (!ch) { app.innerHTML = emptyBox('تعذّر تحميل المناسك'); return; }
+  app.innerHTML = `<div class="page-head"><h1 class="page-title">دليل الحج والعمرة</h1><p class="page-sub">المناسك خطوة بخطوة — من كتاب ${esc(d.source.title)}</p></div>
+    <div class="card card-pad prose">${ch.entries.map((e, i) => `<div class="entry"><span class="chip">${i + 1}</span><div style="margin-top:8px">${esc(e.t).replace(/\n/g, '<br>')}</div></div>`).join('')}</div>
+    <div class="list" style="margin-top:12px">
+      <button class="row" id="readHajj" style="text-align:right"><div class="row-main"><div class="row-title">استمع للمناسك</div></div>${icon('i-beads','ic chev')}</button>
+    </div>`;
+  $('#readHajj').onclick = () => speak(ch.entries.map(e => e.t).join('\n'), 'مناسك الحج');
+}
+
+/* ---------------- dua wall ---------------- */
+function viewDuaWall() {
+  const list = store.get('duaWall', []);
+  app.innerHTML = `<div class="page-head"><h1 class="page-title">مجتمع الدعاء</h1><p class="page-sub">أدعيتك الخاصة — تُحفظ على جهازك</p></div>
+    <div class="card card-pad">
+      <textarea id="duaText" placeholder="اكتب دعاءك…" rows="3" style="width:100%;border:none;background:var(--bg-2);border-radius:14px;padding:14px;font-family:inherit;font-size:15px;color:var(--ink);resize:vertical"></textarea>
+      <button class="hero-btn" id="duaAdd" style="margin-top:10px">${icon('i-plus')} أضف دعاء</button>
+    </div>
+    <div class="list" id="duaList" style="margin-top:12px"></div>
+    <div class="notice">المشاركة عبر واتساب متاحة لكل دعاء. لتحويلها لمجتمع حقيقي بين المستخدمين تحتاج سيرفر وقاعدة بيانات — مش هنعملها من غير إذن.</div>`;
+  const draw = () => {
+    const l = store.get('duaWall', []);
+    $('#duaList').innerHTML = l.length ? l.map((x, i) => `
+      <div class="card card-pad">
+        <div class="dhikr-text" style="font-size:16px">${esc(x.t)}</div>
+        <div class="dhikr-foot"><span class="chip">${esc(x.d)}</span>
+          <div style="display:flex;gap:6px">
+            <button class="mini-btn" data-share="${i}">${icon('i-share')} واتساب</button>
+            <button class="mini-btn" data-del="${i}">حذف</button>
+          </div>
+        </div>
+      </div>`).join('') : emptyBox('لا أدعية بعد', 'اكتب أول دعاء');
+    app.querySelectorAll('[data-share]').forEach(b => b.onclick = () => {
+      const x = l[+b.dataset.share];
+      window.open('https://wa.me/?text=' + encodeURIComponent(x.t), '_blank');
+    });
+    app.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
+      const l2 = store.get('duaWall', []); l2.splice(+b.dataset.del, 1); store.set('duaWall', l2); draw();
+    });
+  };
+  draw();
+  $('#duaAdd').onclick = () => {
+    const t = $('#duaText').value.trim();
+    if (!t) { toast('اكتب دعاءً أولًا'); return; }
+    const l = store.get('duaWall', []);
+    l.unshift({ t, d: new Date().toLocaleDateString('ar-EG') });
+    store.set('duaWall', l);
+    $('#duaText').value = '';
+    draw(); toast('تم الحفظ');
+  };
+}
+
+/* ---------------- kids ---------------- */
+async function viewKids() {
+  app.innerHTML = spinner();
+  const idx = await loadJSON('q-index.json');
+  const short = idx.slice(93);
+  app.innerHTML = `<div class="page-head"><h1 class="page-title">القرآن للأطفال</h1><p class="page-sub">قصار السور — خط كبير وصوت</p></div>
+    <div class="list">${short.map(s => `
+      <a class="row" href="#/kids/${s.n}">
+        <div class="row-badge">${s.n}</div>
+        <div class="row-main"><div class="row-title">${esc(s.name)}</div><div class="row-sub">${s.count} آية</div></div>
+        ${icon('i-back','ic chev')}
+      </a>`).join('')}</div>`;
+}
+async function viewKidsSurah(n) {
+  app.innerHTML = spinner();
+  const data = await loadSurah(n);
+  app.innerHTML = `<div class="page-head"><h1 class="page-title">${esc(data.name)}</h1><p class="page-sub">اضغط على الآية لتسمعها</p></div>
+    ${data.ayahs.map(a => `
+      <button class="card card-pad" data-play="${a.a}" style="width:100%;text-align:center;margin-bottom:10px;border:none">
+        <div style="font-family:'Amiri Quran',serif;font-size:30px;line-height:2.2;color:var(--ink)">${esc(a.t)}</div>
+        <div class="row-sub" style="margin-top:8px">${icon('i-beads')} آية ${a.a}</div>
+      </button>`).join('')}`;
+  app.querySelectorAll('[data-play]').forEach(b => b.onclick = () => {
+    const a = +b.dataset.play;
+    audio.src = `https://everyayah.com/data/Alafasy_128kbps/${pad3(n)}${pad3(a)}.mp3`;
+    audio.play().catch(() => toast('تعذّر التشغيل'));
+  });
 }
 
 /* boot */
