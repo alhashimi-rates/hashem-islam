@@ -2032,6 +2032,40 @@ function viewStats() {
 }
 
 /* ---------------- mushaf page ---------------- */
+const MP_CACHE = new Map();
+async function mushafLines(page) {
+  if (MP_CACHE.has(page)) return MP_CACHE.get(page);
+  const url = `https://api.quran.com/api/v4/verses/by_page/${page}?words=true&word_fields=line_number,text_uthmani&fields=text_uthmani&per_page=60`;
+  const r = await fetch(url);
+  if (!r.ok) throw new Error('api');
+  const j = await r.json();
+  const lines = {};
+  let juz = 1, surahName = '';
+  (j.verses || []).forEach(v => {
+    (v.words || []).forEach(w => {
+      const ln = w.line_number || 1;
+      (lines[ln] = lines[ln] || []).push({ t: w.text_uthmani || '', end: w.char_type_name === 'end' });
+    });
+  });
+  const out = {
+    lines: Object.keys(lines).sort((a, b) => a - b).map(k => lines[k]),
+    surah: (j.verses && j.verses[0] && j.verses[0].verse_key || '').split(':')[0]
+  };
+  if (MP_CACHE.size > 80) MP_CACHE.clear();
+  MP_CACHE.set(page, out);
+  return out;
+}
+function fitMushafLines() {
+  const wrap = app.querySelector('.mushaf-lines');
+  if (!wrap) return;
+  const lines = [...wrap.querySelectorAll('.ml')];
+  if (!lines.length) return;
+  let size = 20;
+  wrap.style.fontSize = size + 'px';
+  const fits = () => lines.every(l => l.scrollWidth <= l.clientWidth + 1);
+  let guard = 0;
+  while (!fits() && size > 13 && guard++ < 20) { size -= 0.5; wrap.style.fontSize = size + 'px'; }
+}
 async function viewMushaf(page) {
   app.innerHTML = spinner();
   const idx = await loadJSON('q-index.json');
@@ -2046,6 +2080,16 @@ async function viewMushaf(page) {
   }
   const juz = ayahs[0].j || 1;
   store.set('lastPos', { n: surah.n, name: surah.name, page, ayah: ayahs[0].a });
+  let body;
+  try {
+    const mp = await mushafLines(page);
+    const firstN = +mp.surah;
+    const sm = idx.find(x => x.n === firstN);
+    if (sm) surah = sm;
+    body = `<div class="mushaf-lines">${mp.lines.map(line => `<div class="ml">${line.map(w => w.end ? `<span class="mnum">${esc(w.t)}</span>` : esc(w.t)).join(' ')}</div>`).join('')}</div>`;
+  } catch (e) {
+    body = `<div class="mushaf-text">${ayahs.map(a => `${esc(a.t)} <span class="mnum">${a.a}</span>`).join(' ')}</div>`;
+  }
   app.innerHTML = `
     <div class="mushaf-bar"><a class="mb-index" href="#/index">الفهرس</a>
       <div class="mb-side"><span class="mb-title">${esc(surah.name.replace('سُورَةُ ', ''))}</span></div>
@@ -2058,13 +2102,14 @@ async function viewMushaf(page) {
       </div>
     </div>
     <div class="mushaf-page">
-      <div class="mushaf-text">${ayahs.map(a => `${esc(a.t)} <span class="mnum">${a.a}</span>`).join(' ')}</div>
+      ${body}
       <div class="mushaf-foot"><span>الجزء ${juz}</span><span class="mf-sep">•</span><span>صفحة ${page} من ٦٠٤</span></div>
     </div>
     <div class="mushaf-nav">
       ${page > 1 ? `<a class="mnav-btn" href="#/mushaf/${page - 1}">${icon('i-back')} السابقة</a>` : '<span></span>'}
       ${page < 604 ? `<a class="mnav-btn" href="#/mushaf/${page + 1}">التالية ${icon('i-back')}</a>` : '<span></span>'}
     </div>`;
+  fitMushafLines();
   addPages(1);
 }
 
