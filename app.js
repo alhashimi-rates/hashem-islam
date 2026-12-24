@@ -2051,27 +2051,38 @@ let SEARCH_INDEX = null;
 function normTxt(s) {
   return String(s || '').replace(/[\u064B-\u0652\u0670\u06D6-\u06ED]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, ' ').toLowerCase();
 }
-async function buildSearchIndex() {
-  if (SEARCH_INDEX) return SEARCH_INDEX;
+let SEARCH_CORE = null, SEARCH_EXT = null;
+function pushIdx(idx, title, snippet, href, sec) { idx.push({ t: title, s: snippet || '', href, sec }); }
+async function buildSearchCore() {
+  if (SEARCH_CORE) return SEARCH_CORE;
   const idx = [];
-  const push = (title, snippet, href, sec) => idx.push({ t: title, s: snippet || '', href, sec });
-  const [qidx, adh, dua, had, nm, fiqh, lib, seer, proph] = await Promise.all([
-    loadJSON('q-index.json'), loadJSON('adhkar.json'), loadJSON('duas.json'), loadJSON('hadith.json'),
-    loadJSON('names.json'), loadJSON('fiqh.json'), loadJSON('library.json'), loadJSON('seerah.json'), loadJSON('prophets.json')
+  const [qidx, adh, dua, had, nm] = await Promise.all([
+    loadJSON('q-index.json'), loadJSON('adhkar.json'), loadJSON('duas.json'), loadJSON('hadith.json'), loadJSON('names.json')
   ]);
-  qidx.forEach(s => push('سورة ' + s.name, `${s.count} آية`, `#/quran/${s.n}`, 'القرآن'));
-  adh.groups.forEach(g => g.chapters.forEach(c => c.items.forEach(it => push(c.title, it.t.slice(0, 160), `#/adhkar/${g.id}/${c.id}`, 'الأذكار'))));
-  dua.quran.forEach((g, i) => g.items.forEach(it => push(it.title, it.text.slice(0, 160), `#/duas/q/${i}`, 'الأدعية')));
-  dua.hisn.forEach(g => g.chapters.forEach(c => c.items.forEach(it => push(c.title, it.t.slice(0, 160), `#/duas/h/${g.id}`, 'الأدعية'))));
-  had.items.forEach(h => push('حديث ' + h.n, h.t.slice(0, 160), `#/hadith/${h.n}`, 'الأحاديث'));
-  nm.forEach((n, i) => push(n.n, n.m.slice(0, 120), `#/names`, 'أسماء الله'));
-  fiqh.groups.forEach(g => g.chapters.forEach(c => c.entries.forEach(e => push(c.title, e.t.slice(0, 160), `#/fiqh/${g.id}/${c.id}`, 'الفقه'))));
-  lib.books.forEach(b => b.chapters.forEach(c => c.entries.forEach(e => push(c.title, e.t.slice(0, 160), `#/library/${b.id}/${c.id}`, 'المكتبة'))));
-  seer.battles.forEach(b => push(b.name, b.summary.slice(0, 160), `#/seerah/battle/${b.id}`, 'السيرة'));
-  seer.book.parts.forEach(p => p.entries.forEach(e => push(p.title, e.t.slice(0, 160), `#/seerah/book/${p.id}`, 'السيرة')));
-  proph.forEach(p => (p.raw.adult || []).forEach(c => push(p.name + ' — ' + (c.titleAr || ''), (c.contentAr || '').slice(0, 160), `#/prophets/${p.id}`, 'قصص الأنبياء')));
-  SEARCH_INDEX = idx.map(x => ({ ...x, n: normTxt(x.t + ' ' + x.s) }));
-  return SEARCH_INDEX;
+  qidx.forEach(s => pushIdx(idx, 'سورة ' + s.name, `${s.count} آية`, `#/quran/${s.n}`, 'القرآن'));
+  adh.groups.forEach(g => g.chapters.forEach(c => c.items.forEach(it => pushIdx(idx, c.title, it.t.slice(0, 160), `#/adhkar/${g.id}/${c.id}`, 'الأذكار'))));
+  dua.quran.forEach((g, i) => g.items.forEach(it => pushIdx(idx, it.title, it.text.slice(0, 160), `#/duas/q/${i}`, 'الأدعية')));
+  dua.hisn.forEach(g => g.chapters.forEach(c => c.items.forEach(it => pushIdx(idx, c.title, it.t.slice(0, 160), `#/duas/h/${g.id}`, 'الأدعية'))));
+  had.items.forEach(h => pushIdx(idx, 'حديث ' + h.n, h.t.slice(0, 160), `#/hadith/${h.n}`, 'الأحاديث'));
+  nm.forEach(n => pushIdx(idx, n.n, n.m.slice(0, 120), '#/names', 'أسماء الله'));
+  SEARCH_CORE = idx.map(x => ({ ...x, n: normTxt(x.t + ' ' + x.s) }));
+  return SEARCH_CORE;
+}
+async function buildSearchExt() {
+  if (SEARCH_EXT) return SEARCH_EXT;
+  const idx = [];
+  try {
+    const [fiqh, lib, seer, proph] = await Promise.all([
+      loadJSON('fiqh.json'), loadJSON('library.json'), loadJSON('seerah.json'), loadJSON('prophets.json')
+    ]);
+    fiqh.groups.forEach(g => g.chapters.forEach(c => c.entries.forEach(e => pushIdx(idx, c.title, e.t.slice(0, 160), `#/fiqh/${g.id}/${c.id}`, 'الفقه'))));
+    lib.books.forEach(b => b.chapters.forEach(c => c.entries.forEach(e => pushIdx(idx, c.title, e.t.slice(0, 160), `#/library/${b.id}/${c.id}`, 'المكتبة'))));
+    seer.battles.forEach(b => pushIdx(idx, b.name, b.summary.slice(0, 160), `#/seerah/battle/${b.id}`, 'السيرة'));
+    seer.book.parts.forEach(p2 => p2.entries.forEach(e => pushIdx(idx, p2.title, e.t.slice(0, 160), `#/seerah/book/${p2.id}`, 'السيرة')));
+    proph.forEach(p2 => (p2.raw.adult || []).forEach(c => pushIdx(idx, p2.name + ' — ' + (c.titleAr || ''), (c.contentAr || '').slice(0, 160), `#/prophets/${p2.id}`, 'قصص الأنبياء')));
+  } catch (e) {}
+  SEARCH_EXT = idx.map(x => ({ ...x, n: normTxt(x.t + ' ' + x.s) }));
+  return SEARCH_EXT;
 }
 async function viewSearch(term) {
   const q = term || '';
@@ -2079,13 +2090,14 @@ async function viewSearch(term) {
     <div class="search">${icon('i-search')}<input id="gq" type="search" placeholder="اكتب كلمة أو جزءًا من آية أو حديث" value="${esc(q)}" autocomplete="off"></div>
     <div id="gres">${spinner()}</div>`;
   const input = $('#gq');
-  let index;
-  try { index = await buildSearchIndex(); } catch (e) { $('#gres').innerHTML = emptyBox('تعذّر تحميل فهرس البحث'); return; }
+  let index = [];
+  try { index = await buildSearchCore(); } catch (e) { $('#gres').innerHTML = emptyBox('تعذّر تحميل فهرس البحث'); return; }
   const run = () => {
     const t = normTxt(input.value.trim());
     const box = $('#gres');
     if (!t || t.length < 2) { box.innerHTML = emptyBox('اكتب حرفين على الأقل للبحث', 'مثال: صبر، جنة، الوضوء، العفاسي'); return; }
-    const hits = index.filter(x => x.n.includes(t)).slice(0, 60);
+    const all = SEARCH_EXT ? index.concat(SEARCH_EXT) : index;
+    const hits = all.filter(x => x.n.includes(t)).slice(0, 60);
     if (!hits.length) { box.innerHTML = emptyBox('لا نتائج'); return; }
     const groups = {};
     hits.forEach(h => { (groups[h.sec] = groups[h.sec] || []).push(h); });
@@ -2098,6 +2110,7 @@ async function viewSearch(term) {
         </a>`).join('')}</div>`).join('');
   };
   input.addEventListener('input', run);
+  buildSearchExt().then(() => { if (input.value.trim().length >= 2) run(); });
   if (q) run(); else { $('#gres').innerHTML = emptyBox('اكتب حرفين على الأقل للبحث', 'مثال: صبر، جنة، الوضوء'); }
   input.focus();
 }
