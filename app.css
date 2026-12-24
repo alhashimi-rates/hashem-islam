@@ -438,6 +438,9 @@ img.avatar{object-fit:cover;background:var(--bg-2)}
 [data-theme="dark"] .mushaf-lines{color:#e6efe9}
 
 /* mushaf image pages */
-.mushaf-page{padding:10px 10px 46px}
-.mushaf-img{display:block;width:100%;height:auto;max-height:calc(100vh - 250px);object-fit:contain;margin:0 auto;border-radius:10px;background:#fffdf6}
+.mushaf-page{padding:10px 10px 14px}
+.mushaf-img{display:block;width:100%;height:auto;max-height:calc(100vh - 300px);object-fit:contain;margin:0 auto;border-radius:10px;background:#fffdf6}
 .mushaf-nav .mnav-btn{flex:1;justify-content:center}
+
+.mushaf-nav{margin-bottom:88px}
+.mushaf-foot{margin-top:10px}
