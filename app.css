@@ -395,3 +395,31 @@ img.avatar{object-fit:cover;background:var(--bg-2)}
 .brand-title .logo{height:26px;width:auto;display:block}
 .brand-name{font-family:'Tajawal',system-ui,sans-serif;font-weight:800;font-size:20px;color:var(--ink);letter-spacing:.3px;line-height:1.4}
 .brand-title{display:flex;align-items:center}
+
+/* ---- surah index + tasmi3 (reference style) ---- */
+.idx-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 14px}
+.idx-head .brand-name{font-size:20px}
+.idx-mushaf{display:flex;align-items:center;justify-content:space-between;text-decoration:none;color:inherit}
+.idx-change{font-size:12.5px;font-weight:700;color:var(--gold-dim);background:rgba(160,130,60,.12);padding:6px 12px;border-radius:999px}
+.idx-tabs{display:flex;gap:8px;margin:12px 0}
+.idx-tab{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:11px 8px;border-radius:14px;border:1px solid rgba(0,0,0,.06);background:#fff;color:var(--muted);font-family:inherit;font-size:13.5px;font-weight:700}
+.idx-tab .ic{width:17px;height:17px}
+.idx-tab.active{background:rgba(160,130,60,.13);color:var(--gold-dim);border-color:transparent}
+.idx-sep{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit}
+.idx-sep-ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:rgba(160,130,60,.12);color:var(--gold-dim)}
+.idx-sep-ic .ic{width:19px;height:19px}
+.juz-label{display:flex;align-items:center;justify-content:space-between;font-weight:800;color:var(--gold-dim);font-size:14px;margin:16px 4px 8px}
+.juz-hint{font-weight:500;font-size:11.5px;color:var(--muted)}
+.tasmi-hero{display:flex;align-items:center;gap:12px;width:100%;text-align:right;padding:16px;border-radius:20px;border:0;background:linear-gradient(135deg,#6d4a20,#8a5f2a);color:#fff;font-family:inherit;box-shadow:0 10px 24px rgba(109,74,32,.28)}
+.tasmi-mic{width:46px;height:46px;flex:0 0 46px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center}
+.tasmi-mic .ic{width:22px;height:22px;color:#fff}
+.tasmi-hero-t{flex:1;display:flex;flex-direction:column;gap:3px}
+.tasmi-hero-t b{font-size:15px}
+.tasmi-hero-t span{font-size:11.5px;opacity:.88;line-height:1.5}
+.tasmi-hero .chev{color:#fff;opacity:.8}
+.tasmi-row{text-decoration:none;color:inherit}
+.tasmi-ic{width:40px;height:40px;flex:0 0 40px;border-radius:50%;display:grid;place-items:center;background:rgba(160,130,60,.13);color:var(--gold-dim)}
+.tasmi-ic.play{background:rgba(160,130,60,.16)}
+.tasmi-ic .ic{width:18px;height:18px}
+.tasmi-ic.play .ic{transform:rotate(180deg)}
+.mb-index{font-size:12px;font-weight:700;color:var(--gold-dim);text-decoration:none;padding:4px 10px;border-radius:999px;background:rgba(160,130,60,.12)}

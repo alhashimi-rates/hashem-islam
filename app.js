@@ -236,6 +236,7 @@ async function render() {
     if (a === 'prophets') return b ? viewProphet(b) : viewProphets();
     if (a === 'dhikr') return viewDhikr();
     if (a === 'mushaf') return viewMushaf(+b || 1);
+    if (a === 'index') return viewIndex();
     if (a === 'learn-prayer') return viewLearnPrayer();
     if (a === 'search') return viewSearch(parts.slice(1).join('/'));
     if (a === 'zakat') return viewZakat();
@@ -1653,6 +1654,86 @@ async function viewQuiz() {
   draw();
 }
 
+
+/* ---------------- surah index (الفهرس) ---------------- */
+const SURAH_TYPE = { Meccan: 'مكية', Medinan: 'مدنية' };
+let IDX_CACHE = null, JUZ_CACHE = null;
+async function viewIndex() {
+  app.innerHTML = spinner();
+  const [idx, juz] = await Promise.all([
+    IDX_CACHE || loadJSON('q-index.json'),
+    JUZ_CACHE || loadJSON('q-juz.json')
+  ]);
+  IDX_CACHE = idx; JUZ_CACHE = juz;
+  const last = store.get('lastRead', null);
+  const lastMeta = last ? idx.find(x => x.n === last.n) : null;
+  const lastPage = lastMeta ? (lastMeta.page || 1) : 1;
+  const juzOf = n => { let j = 1; juz.forEach(z => { if (z.s < n || (z.s === n && z.a <= 1)) j = z.j; }); return j; };
+  const surahRow = s => `
+    <a class="row" href="#/quran/${s.n}">
+      <div class="row-badge">${s.n}</div>
+      <div class="row-main"><div class="row-title">${esc(s.name.replace('سُورَةُ ', ''))}</div>
+      <div class="row-sub">رقمها ${s.n} · آياتها ${s.count} · ${SURAH_TYPE[s.type] || ''}</div></div>
+      ${icon('i-back', 'ic chev')}
+    </a>`;
+  const drawSurahs = (q) => {
+    const t = (q || '').trim();
+    if (t) {
+      const hits = idx.filter(s => s.name.includes(t) || (s.en || '').toLowerCase().includes(t.toLowerCase()) || String(s.n) === t);
+      $('#idxList').innerHTML = hits.length
+        ? `<div class="list">${hits.map(surahRow).join('')}</div>`
+        : `<div class="empty">لا سورة بهذا الاسم</div>`;
+      return;
+    }
+    let html = '';
+    for (let j = 1; j <= 30; j++) {
+      const inJuz = idx.filter(s => juzOf(s.n) === j);
+      if (!inJuz.length) continue;
+      html += `<div class="juz-label" id="juz${j}">الجزء ${j}${j === 1 ? ' <span class="juz-hint">— ' + inJuz.length + ' سورة</span>' : ''}</div>
+        <div class="list">${inJuz.map(surahRow).join('')}</div>`;
+    }
+    $('#idxList').innerHTML = html;
+  };
+  const drawJuz = () => {
+    $('#idxList').innerHTML = `<div class="list">${juz.map(z => `
+      <a class="row" href="#/mushaf/${z.page || 1}">
+        <div class="row-badge">${z.j}</div>
+        <div class="row-main"><div class="row-title">الجزء ${z.j}</div>
+        <div class="row-sub">يبدأ من ${esc((idx.find(x => x.n === z.s) || {}).name || '').replace('سُورَةُ ', '')} — الآية ${z.a} · صفحة ${z.page || 1}</div></div>
+        ${icon('i-back', 'ic chev')}
+      </a>`).join('')}</div>`;
+  };
+  app.innerHTML = `
+    <div class="idx-head">
+      <div class="brand-title" style="flex:1;justify-content:flex-start"><span class="brand-name" style="color:var(--gold-dim)">الفهرس</span></div>
+      <a class="icon-btn" href="#/" aria-label="إغلاق">${icon('i-close')}</a>
+    </div>
+    <a class="card card-pad idx-mushaf" href="#/mushaf/${lastPage}">
+      <div class="idx-mushaf-l"><div class="row-title">مصحف التلاوة</div>
+        <div class="row-sub">صفحة ${lastPage} من ٦٠٤</div></div>
+      <span class="idx-change">تغيير</span>
+    </a>
+    <div class="idx-tabs">
+      <button class="idx-tab active" data-t="surahs">${icon('i-quran')} الفهرس</button>
+      <button class="idx-tab" data-t="juz">${icon('i-beads')} الأجزاء</button>
+    </div>
+    <a class="card card-pad idx-sep" href="#/mushaf/${lastPage}">
+      <div class="idx-sep-ic">${icon('i-quran')}</div>
+      <div class="row-main"><div class="row-title">فاصل الصفحة</div>
+        <div class="row-sub">${lastMeta ? esc(lastMeta.name.replace('سُورَةُ ', '')) + ' · صفحة ' + lastPage : 'لم تحدد موضع قراءتك بعد'}</div></div>
+      ${icon('i-back', 'ic chev')}
+    </a>
+    <div class="search">${icon('i-search')}<input id="idxQ" type="search" placeholder="بحث في أسماء السور" autocomplete="off"></div>
+    <div id="idxList"></div>`;
+  drawSurahs('');
+  $('#idxQ').addEventListener('input', e => drawSurahs(e.target.value));
+  app.querySelectorAll('.idx-tab').forEach(b => b.addEventListener('click', () => {
+    app.querySelectorAll('.idx-tab').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    if (b.dataset.t === 'juz') drawJuz(); else drawSurahs($('#idxQ').value);
+  }));
+}
+
 /* ---------------- tasmi3 ---------------- */
 function normAr(s) {
   return (s || '').replace(/[\u064B-\u0652\u0670\u06D6-\u06ED]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/[^\u0621-\u064A\s]/g, ' ').replace(/\s+/g, ' ').trim();
@@ -1660,16 +1741,51 @@ function normAr(s) {
 async function viewTasmi3() {
   app.innerHTML = spinner();
   const idx = await loadJSON('q-index.json');
-  app.innerHTML = `<div class="page-head"><h1 class="page-title">تسميع</h1><p class="page-sub">اختر سورة ثم اقرأ بصوت واضح، وسيقارن التطبيق تلاوتك بالنص</p></div>
-    <div class="search">${icon('i-search')}<input id="tq" type="search" placeholder="ابحث باسم السورة" autocomplete="off"></div>
+  const last = store.get('lastRead', null);
+  const startN = last ? last.n : 1;
+  const startMeta = idx.find(x => x.n === startN) || idx[0];
+  const row = s => `
+    <a class="row tasmi-row" href="#/tasmi3/${s.n}">
+      <div class="row-badge">${s.n}</div>
+      <div class="row-main"><div class="row-title">${esc(s.name.replace('سُورَةُ ', ''))}</div>
+        <div class="row-sub">${esc(s.en || '')}${s.tr ? ' · ' + esc(s.tr) : ''}</div></div>
+      ${icon('i-back', 'ic chev')}
+    </a>`;
+  app.innerHTML = `
+    <div class="idx-head">
+      <a class="icon-btn" href="#/" aria-label="رجوع">${icon('i-back')}</a>
+      <div class="brand-title"><span class="brand-name">تسميع القرآن</span></div>
+      <a class="icon-btn" href="#/stats" aria-label="إحصاءات">${icon('i-star')}</a>
+    </div>
+    <div class="page-sub" style="text-align:center;margin:-4px 0 12px">اقرأ، وسيراجع التطبيق كلمة كل كلمة</div>
+    <button class="tasmi-hero" id="tStart">
+      <span class="tasmi-mic">${icon('i-quote')}</span>
+      <span class="tasmi-hero-t"><b>تسميع صوتي</b><span>اقرأ الآية وسيقارن التطبيق كلماتك بالنص</span></span>
+      ${icon('i-back', 'ic chev')}
+    </button>
+    <div class="list" style="margin-top:12px">
+      <a class="row tasmi-row" href="#/tasmi3/${startMeta.n}">
+        <span class="tasmi-ic play">${icon('i-back')}</span>
+        <div class="row-main"><div class="row-title">أكمل من حيث توقفت</div>
+          <div class="row-sub">${esc(startMeta.name.replace('سُورَةُ ', ''))} · ${startMeta.count} آية</div></div>
+      </a>
+      <a class="row tasmi-row" href="#/stats">
+        <span class="tasmi-ic">${icon('i-star')}</span>
+        <div class="row-main"><div class="row-title">لوحة تقدمك</div>
+          <div class="row-sub">إحصاءات تسميعك وقراءتك — محفوظة على جهازك</div></div>
+      </a>
+    </div>
+    <div class="section-label">أو اختر سورة</div>
+    <div class="search">${icon('i-search')}<input id="tq" type="search" placeholder="ابحث باسم السورة أو رقمها" autocomplete="off"></div>
     <div class="list" id="tlist"></div>`;
   const draw = (q) => {
     const t = (q || '').trim();
-    $('#tlist').innerHTML = idx.filter(s => !t || s.name.includes(t)).slice(0, 40).map(s => `
-      <a class="row" href="#/tasmi3/${s.n}"><div class="row-badge">${s.n}</div><div class="row-main"><div class="row-title">${esc(s.name)}</div><div class="row-sub">${s.count} آية</div></div>${icon('i-back','ic chev')}</a>`).join('');
+    const hits = idx.filter(s => !t || s.name.includes(t) || (s.en || '').toLowerCase().includes(t.toLowerCase()) || String(s.n) === t);
+    $('#tlist').innerHTML = hits.length ? hits.slice(0, 60).map(row).join('') : '<div class="empty">لا سورة بهذا الاسم</div>';
   };
   draw('');
   $('#tq').addEventListener('input', e => draw(e.target.value));
+  $('#tStart').onclick = () => location.hash = '#/tasmi3/' + startMeta.n;
 }
 
 async function viewTasmi3Surah(n) {
@@ -1922,7 +2038,7 @@ async function viewMushaf(page) {
   const juz = ayahs[0].j || 1;
   store.set('lastPos', { n: surah.n, name: surah.name, page, ayah: ayahs[0].a });
   app.innerHTML = `
-    <div class="mushaf-bar">
+    <div class="mushaf-bar"><a class="mb-index" href="#/index">الفهرس</a>
       <div class="mb-side"><span class="mb-title">${esc(surah.name.replace('سُورَةُ ', ''))}</span></div>
       <div class="mb-mid">
         <span class="mb-badge">الجزء ${juz}</span>
