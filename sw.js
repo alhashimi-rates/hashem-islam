@@ -1,5 +1,5 @@
-const SHELL = 'alhalim-shell-v1';
-const DATA = 'alhalim-data-v1';
+const SHELL = 'alhalim-shell-v2';
+const DATA = 'alhalim-data-v2';
 const SHELL_FILES = ['./', 'index.html', 'app.css', 'app.js', 'manifest.webmanifest', 'icon.svg'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(SHELL).then(c => c.addAll(SHELL_FILES)).then(() => self.skipWaiting()).catch(() => {}));
