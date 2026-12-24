@@ -1,7 +1,7 @@
-@font-face{font-family:'Tajawal';src:url('tajawal-400.woff2') format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:'Tajawal';src:url('tajawal-500.woff2') format('woff2');font-weight:500;font-display:swap}
-@font-face{font-family:'Tajawal';src:url('tajawal-700.woff2') format('woff2');font-weight:700;font-display:swap}
-@font-face{font-family:'Amiri Quran';src:url('AmiriQuran-Regular.ttf') format('truetype');font-weight:400;font-display:swap}
+@font-face{font-family:'Tajawal';src:url('fonts/tajawal-400.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Tajawal';src:url('fonts/tajawal-500.woff2') format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:'Tajawal';src:url('fonts/tajawal-700.woff2') format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'Amiri Quran';src:url('fonts/AmiriQuran-Regular.ttf') format('truetype');font-weight:400;font-display:swap}
 
 :root{
   --bg:#f5f2ec;
@@ -392,3 +392,5 @@ img.avatar{object-fit:cover;background:var(--bg-2)}
 .adh-listen{font-size:14px;font-weight:700;color:#2a241a}
 .adh-nav{display:flex;gap:8px}
 .adh-nav button{width:42px;height:42px;border-radius:50%;border:none;background:#f3ead8;color:#6e5320;display:flex;align-items:center;justify-content:center}
+.brand-title .logo{height:30px;width:auto;display:block}
+.brand-title{display:flex;align-items:center}
