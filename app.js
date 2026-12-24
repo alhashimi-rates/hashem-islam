@@ -1218,7 +1218,7 @@ function viewTasbih() {
 }
 /* ---------------- player ---------------- */
 const RECITERS_URL = 'reciters.json', RADIOS_URL = 'radios.json', ADHAN_URL = 'adhan.json';
-let REC = null, RADS = null, ADH = null;
+let REC = null, RADS = null, ADH = null, RIMGS = {};
 const audio = new Audio();
 audio.preload = 'none';
 const player = {
@@ -1263,8 +1263,14 @@ function playStream(url, title) {
 let REC_SURAH_NAMES = [];
 async function ensureReciters() {
   if (!REC) REC = await loadJSON(RECITERS_URL);
+  if (!Object.keys(RIMGS).length) { try { RIMGS = await loadJSON('reciter-imgs.json'); } catch (e) { RIMGS = {}; } }
   if (!REC_SURAH_NAMES.length) { const idx = await loadJSON('q-index.json'); REC_SURAH_NAMES = idx.map(s => s.name.replace('سُورَةُ ', '')); }
   return REC;
+}
+function reciterAvatar(r, cls) {
+  const uri = RIMGS[String(r.id)];
+  if (uri) return `<img class="avatar ${cls === 'avatar' ? '' : (cls || '').replace('avatar','').trim()}" src="${uri}" alt="${esc(r.name)}" loading="lazy">`;
+  return avatar(r.name, cls);
 }
 function avatar(name, cls) {
   const ch = (name || '؟').replace(/^(الشيخ|القارئ|الدكتور)\s+/, '').trim().charAt(0) || '؟';
@@ -1290,7 +1296,7 @@ async function viewPlayer() {
     <div class="section-label">قرّاء <a href="#/reciters" style="font-size:12px;color:var(--gold-dim)">عرض الكل (${recs.length})</a></div>
     <div class="hscroll">${recs.slice(0, 12).map(r => `
       <a class="rcard" href="#/player/r/${r.id}">
-        ${avatar(r.name, 'avatar')}
+        ${reciterAvatar(r, 'avatar')}
         <span>${esc(r.name)}</span>
       </a>`).join('')}</div>
     <div class="section-label">مقاطع مميزة</div>
@@ -1343,7 +1349,7 @@ async function viewReciters() {
     const list = recs.filter(r => (!q || r.name.includes(q)) && (!curF || r.moshaf.some(m => (m.name || '').includes(curF)))).slice(0, 120);
     $('#rlist').innerHTML = list.map(r => `
       <a class="row" href="#/player/r/${r.id}">
-        ${avatar(r.name, 'avatar sm')}
+        ${reciterAvatar(r, 'avatar sm')}
         <div class="row-main"><div class="row-title">${esc(r.name)}</div><div class="row-sub">${r.moshaf.length} مصحف · ${r.moshaf[0].total} سورة</div></div>
         ${icon('i-back', 'ic chev')}
       </a>`).join('') || emptyBox('لا نتائج');
@@ -1369,7 +1375,7 @@ async function viewReciter(id) {
   const draw = () => {
     const list = (m.list || '').split(',').filter(Boolean).map(Number);
     app.innerHTML = `<div class="page-head" style="display:flex;gap:12px;align-items:center">
-      ${avatar(r.name, 'avatar lg')}
+      ${reciterAvatar(r, 'avatar lg')}
       <div><h1 class="page-title">${esc(r.name)}</h1><p class="page-sub">${esc(m.name)} · ${list.length} سورة</p></div>
     </div>
     ${r.moshaf.length > 1 ? `<div class="pill-row" id="moshafs">${r.moshaf.map((x, i) => `<button class="pill ${x.id === m.id ? 'active' : ''}" data-i="${i}">${esc(x.name)}</button>`).join('')}</div>` : ''}
@@ -1415,7 +1421,7 @@ async function viewAdhan() {
     </div>
     <div class="list">${list.map(v => `
       <div class="row">
-        ${avatar(v.name, 'avatar sm')}
+        ${v.img ? `<img class="avatar sm" src="${v.img}" alt="${esc(v.name)}" loading="lazy">` : avatar(v.name, 'avatar sm')}
         <div class="row-main"><div class="row-title">${esc(v.name)}</div><div class="row-sub">${Math.round(v.seconds / 60)} دقيقة</div></div>
         <button class="mini-btn" data-play="${esc(v.url)}">${icon('i-plus')} سماع</button>
         <button class="mini-btn ${v.id === sel ? 'active' : ''}" data-sel="${esc(v.id)}">${v.id === sel ? 'مختار' : 'اختيار'}</button>
