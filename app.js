@@ -2060,11 +2060,20 @@ function fitMushafLines() {
   if (!wrap) return;
   const lines = [...wrap.querySelectorAll('.ml')];
   if (!lines.length) return;
+  const box = Math.max(120, wrap.clientWidth - 4);
   let size = 19;
-  wrap.style.fontSize = size + 'px';
-  const fits = () => lines.every(l => l.scrollWidth <= l.clientWidth + 1);
-  let guard = 0;
-  while (!fits() && size > 13 && guard++ < 20) { size -= 0.5; wrap.style.fontSize = size + 'px'; }
+  for (let pass = 0; pass < 7; pass++) {
+    wrap.style.fontSize = size + 'px';
+    let max = 0;
+    lines.forEach(l => {
+      const r = document.createRange();
+      r.selectNodeContents(l);
+      const w = r.getBoundingClientRect().width;
+      if (w > max) max = w;
+    });
+    if (max <= box || size <= 12) break;
+    size = Math.max(12, size * (box / max) * 0.98);
+  }
 }
 async function viewMushaf(page) {
   app.innerHTML = spinner();
