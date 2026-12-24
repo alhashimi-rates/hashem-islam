@@ -1212,7 +1212,7 @@ function viewTasbih() {
     </div>
     <div class="tasbih-chips">
       <span class="chip-pill">${icon('i-star')} <b id="tProg">${s.count} / ${d.target}</b> 🏆</span>
-      <span class="chip-pill">🔥 <b id="tStreak">${s.streak || 1}</b></span>
+      <span class="chip-pill">${icon('i-check')} <b id="tStreak">${s.streak || 1}</b> يوم</span>
     </div>
     <div class="tasbih-actions">
       <button class="ta-btn" id="tAuto"><span class="ta-ic">${icon('i-plus')}</span>تلقائي</button>
