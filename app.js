@@ -212,7 +212,8 @@ async function render() {
   const [a, b, c] = parts;
   try {
     if (!a) return viewHome();
-    if (a === 'quran') return b ? viewSurah(+b) : viewSurahList();
+    document.body.classList.toggle('mp-mode', a === 'mushaf');
+  if (a === 'quran') return b ? viewSurah(+b) : viewSurahList();
     if (a === 'adhkar') return b ? (c ? viewAdhkarChapter(b, +c) : viewAdhkarGroup(b)) : viewAdhkar();
     if (a === 'duas') return b ? (b === 'q' ? viewDuaCat(+c) : viewDuaHisn(c)) : viewDuas();
     if (a === 'prayer') return b === 'month' ? viewMonth() : viewPrayer();
@@ -2091,26 +2092,41 @@ async function viewMushaf(page) {
   store.set('lastPos', { n: surah.n, name: surah.name, page, ayah: ayahs[0].a });
   const mpImg = (n) => `https://cdn.jsdelivr.net/gh/SakinaDevGroup/mushaf-madani-cdn@main/light/p${n}.png`;
   const body = `<img class="mushaf-img" src="${mpImg(page)}" alt="صفحة ${page} من مصحف المدينة" decoding="async">`;
+  let marks = [];
+  try { marks = JSON.parse(localStorage.getItem('mpMarks') || '[]'); } catch (e) {}
+  const marked = marks.indexOf(page) !== -1;
+  const surahName = esc(surah.name.replace('سُورَةُ ', '').replace('سورة ', '').trim());
   app.innerHTML = `
-    <div class="mushaf-bar"><a class="mb-index" href="#/index">الفهرس</a>
-      <div class="mb-side"><span class="mb-title">${esc(surah.name.replace('سُورَةُ ', ''))}</span></div>
-      <div class="mb-mid">
-        <span class="mb-badge">الجزء ${juz}</span>
+    <div class="mp-top">
+      <div class="mp-side">
+        <button class="mp-ic${marked ? ' on' : ''}" id="mpBm" aria-label="حفظ الصفحة">${icon('i-bookmark')}</button>
+        <a class="mp-chip" href="#/index">${icon('i-back', 'ic mp-chev')}<span>الجزء ${juz}</span></a>
+        <a class="mp-ic" href="#/index" aria-label="فهرس المصحف">${icon('i-grid')}</a>
+        <a class="mp-ic" href="#/search" aria-label="بحث">${icon('i-search')}</a>
       </div>
-      <div class="mb-side mb-icons">
-        <a class="mb-ic" href="#/search" aria-label="بحث">${icon('i-search')}</a>
-        <a class="mb-ic" href="#/quran/${surah.n}" aria-label="السورة">${icon('i-quran')}</a>
+      <div class="mp-side">
+        <a class="mp-surah" href="#/quran/${surah.n}">${surahName}</a>
+        <a class="mp-back" href="#/" aria-label="رجوع">${icon('i-back')}</a>
       </div>
     </div>
     <div class="mushaf-page">
       ${body}
-      <div class="mushaf-foot"><span>الجزء ${juz}</span><span class="mf-sep">•</span><span>صفحة ${page} من ٦٠٤</span></div>
     </div>
-    <div class="mushaf-nav">
-      ${page > 1 ? `<a class="mnav-btn" href="#/mushaf/${page - 1}">${icon('i-back')} السابقة</a>` : '<span></span>'}
-      ${page < 604 ? `<a class="mnav-btn" href="#/mushaf/${page + 1}">التالية ${icon('i-back')}</a>` : '<span></span>'}
+    <div class="mp-foot">
+      <a class="mp-pg" href="#/mushaf/${Math.max(1, page - 1)}" aria-label="الصفحة السابقة">${icon('i-back', 'ic')}</a>
+      <span class="mp-num">${page}</span>
+      <a class="mp-pg" href="#/mushaf/${Math.min(604, page + 1)}" aria-label="الصفحة التالية">${icon('i-back', 'ic rev')}</a>
     </div>`;
   [page + 1, page + 2, page - 1].forEach(n => { if (n >= 1 && n <= 604) { const im = new Image(); im.src = mpImg(n); } });
+  const bmBtn = app.querySelector('#mpBm');
+  if (bmBtn) bmBtn.onclick = () => {
+    let m = [];
+    try { m = JSON.parse(localStorage.getItem('mpMarks') || '[]'); } catch (e) {}
+    const i = m.indexOf(page);
+    if (i === -1) { m.push(page); toast('اتحفظت صفحة ' + page); } else { m.splice(i, 1); toast('اتشالت صفحة ' + page); }
+    localStorage.setItem('mpMarks', JSON.stringify(m));
+    bmBtn.classList.toggle('on', i === -1);
+  };
   const mpg = app.querySelector('.mushaf-page');
   if (mpg) {
     let sx = 0, sy = 0;
@@ -2122,7 +2138,7 @@ async function viewMushaf(page) {
       else if (dx > 0 && page > 1) location.hash = '#/mushaf/' + (page - 1);
     }, { passive: true });
   }
-  addPages(1);
+    addPages(1);
 }
 
 /* ---------------- learn prayer ---------------- */

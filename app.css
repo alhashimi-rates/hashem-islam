@@ -447,3 +447,26 @@ img.avatar{object-fit:cover;background:var(--bg-2)}
 .mushaf-page{margin-bottom:56px}
 .mushaf-foot{margin-top:10px}
 [data-theme="dark"] .mushaf-nav .mnav-btn{background:#22302a;color:#e6efe9}
+
+/* ---- mushaf screen: reference chrome ---- */
+body.mp-mode .topbar{display:none}
+body.mp-mode .app{padding-top:0}
+.mp-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px 8px;background:#fbf7ee;position:sticky;top:0;z-index:30}
+.mp-side{display:flex;align-items:center;gap:8px}
+.mp-ic{width:34px;height:34px;border-radius:12px;background:#f3ecdd;color:#7a5f2e;display:flex;align-items:center;justify-content:center;border:0;padding:0}
+.mp-ic .ic{width:19px;height:19px}
+.mp-ic.on{background:#e6d8ba;color:#5c4620}
+.mp-chip{display:inline-flex;align-items:center;gap:4px;background:#f3ecdd;color:#6b5227;border-radius:12px;padding:7px 10px;font-size:13px;font-weight:600;text-decoration:none}
+.mp-chip .mp-chev{width:14px;height:14px;opacity:.85}
+.mp-surah{background:#f3ecdd;color:#6b5227;border-radius:12px;padding:7px 16px;font-size:14px;font-weight:700;text-decoration:none}
+.mp-back{width:28px;height:28px;display:flex;align-items:center;justify-content:center;color:#6b5227;text-decoration:none}
+.mp-back .ic{width:18px;height:18px}
+.mp-foot{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:10px 16px 0;color:#7a5f2e}
+.mp-pg{display:flex;align-items:center;justify-content:center;width:26px;height:26px;color:#8a6a2a;text-decoration:none}
+.mp-pg .ic{width:17px;height:17px}
+.mp-pg .rev{transform:rotate(180deg)}
+.mp-num{font-size:14px;font-weight:700;min-width:28px;text-align:center;color:#6b5227}
+.mushaf-img{max-height:calc(100vh - 200px)}
+.mushaf-page{margin-bottom:100px;padding:8px 8px 10px}
+[data-theme="dark"] body.mp-mode .mp-top{background:#182420}
+[data-theme="dark"] .mp-ic,[data-theme="dark"] .mp-chip,[data-theme="dark"] .mp-surah{background:#24332c;color:#d9c9a3}
