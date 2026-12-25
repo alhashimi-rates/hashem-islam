@@ -38,6 +38,8 @@ const DEFAULT_LOC = { lat: 32.1167, lon: 20.0667, name: 'بنغازي' };
 
 /* ---------------- utils ---------------- */
 const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const ARD = '٠١٢٣٤٥٦٧٨٩';
+const arN = n => String(n).replace(/[0-9]/g, d => ARD[+d]);
 const icon = (id, cls = 'ic') => `<svg class="${cls}" aria-hidden="true"><use href="#${id}"/></svg>`;
 
 let toastTimer;
@@ -2144,8 +2146,8 @@ function mpTilawa(s, a, text, sName, onMore) {
       <div class="mp-sheet-title">خيارات التلاوة</div>
       <button class="mp-sheet-x" data-close>${icon('i-close')}</button>
     </div>
-    <div class="mp-sheet-ayah">${esc(text)} <span class="mp-anum">${a}</span></div>
-    <div class="mp-sheet-src">${esc(sName)} ${a}</div>
+    <div class="mp-sheet-ayah">${esc(text)} <span class="mp-anum">${arN(a)}</span></div>
+    <div class="mp-sheet-src">${esc(sName)} ${arN(a)}</div>
     <div class="mp-rows">
       <button class="mp-row" data-one>${icon('i-play', 'ic mp-ri')}<span class="mp-row-t">الاستماع لهذه الآية فقط</span>${icon('i-back', 'ic mp-chev')}</button>
       <button class="mp-row" data-from>${icon('i-list', 'ic mp-ri')}<span class="mp-row-t">بدء الاستماع من هذه الآية</span>${icon('i-back', 'ic mp-chev')}</button>
@@ -2190,7 +2192,7 @@ function mpNote(s, a, text) {
   const k = s + ':' + a;
   mpSheet(`
     <div class="mp-sheet-head"><div class="mp-sheet-title">ملاحظة على الآية</div><button class="mp-sheet-x" data-close>${icon('i-close')}</button></div>
-    <div class="mp-sheet-ayah small">${esc(text)} <span class="mp-anum">${a}</span></div>
+    <div class="mp-sheet-ayah small">${esc(text)} <span class="mp-anum">${arN(a)}</span></div>
     <textarea class="mp-note-ta" id="mpNoteTa" placeholder="اكتب ملاحظتك على الآية">${esc(all[k] || '')}</textarea>
     <button class="mp-note-save" id="mpNoteSave">حفظ الملاحظة</button>`, (w, close) => {
     w.querySelector('#mpNoteSave').onclick = () => {
