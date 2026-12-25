@@ -199,7 +199,7 @@ function updateChrome(parts) {
   const tabName = SECTION_TABS[root] || (root === 'more' || root === '' ? (root === 'more' ? 'more' : 'home') : 'more');
   const el = document.querySelector(`.tab[data-tab="${tabName}"]`);
   if (el) el.classList.add('active');
-  document.title = '༺☪ ألـحـلـيـم ☪༻ — كل ما يخص المسلم';
+  document.title = 'الحليم — كل ما يخص المسلم';
 }
 
 /* ---------------- router ---------------- */
@@ -211,9 +211,9 @@ async function render() {
   try { window.scrollTo(0, 0); } catch (e) {}
   const [a, b, c] = parts;
   try {
-    if (!a) return viewHome();
     document.body.classList.toggle('mp-mode', a === 'mushaf');
-  if (a === 'quran') return b ? viewSurah(+b) : viewSurahList();
+    if (!a) return viewHome();
+    if (a === 'quran') return b ? viewSurah(+b) : viewSurahList();
     if (a === 'adhkar') return b ? (c ? viewAdhkarChapter(b, +c) : viewAdhkarGroup(b)) : viewAdhkar();
     if (a === 'duas') return b ? (b === 'q' ? viewDuaCat(+c) : viewDuaHisn(c)) : viewDuas();
     if (a === 'prayer') return b === 'month' ? viewMonth() : viewPrayer();

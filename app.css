@@ -461,7 +461,7 @@ body.mp-mode .app{padding-top:0}
 .mp-surah{background:#f3ecdd;color:#6b5227;border-radius:12px;padding:7px 16px;font-size:14px;font-weight:700;text-decoration:none}
 .mp-back{width:28px;height:28px;display:flex;align-items:center;justify-content:center;color:#6b5227;text-decoration:none}
 .mp-back .ic{width:18px;height:18px}
-.mp-foot{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:6px 16px 0;margin-bottom:96px;color:#7a5f2e}
+.mp-foot{display:flex;align-items:center;justify-content:flex-start;gap:8px;padding:6px 16px 0;margin-bottom:96px;color:#7a5f2e}
 .mp-pg{display:flex;align-items:center;justify-content:center;width:26px;height:26px;color:#8a6a2a;text-decoration:none}
 .mp-pg .ic{width:17px;height:17px}
 .mp-pg .rev{transform:rotate(180deg)}
