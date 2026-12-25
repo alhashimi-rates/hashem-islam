@@ -470,3 +470,41 @@ body.mp-mode .app{padding-top:0}
 .mushaf-page{margin-bottom:26px;padding:8px 8px 10px}
 [data-theme="dark"] body.mp-mode .mp-top{background:#182420}
 [data-theme="dark"] .mp-ic,[data-theme="dark"] .mp-chip,[data-theme="dark"] .mp-surah{background:#24332c;color:#d9c9a3}
+
+/* ---- mushaf: full-bleed svg page + ayah interactions ---- */
+body.mp-mode .app{padding:0;max-width:none}
+body.mp-mode{background:#fbf7ee}
+.mp-stage{position:relative;width:100%;background:#fbf7ee;line-height:0}
+.mushaf-img{display:block;width:100%;height:auto;max-height:none;border-radius:0;background:transparent;margin:0}
+.mp-hit{position:absolute;inset:0;width:100%;height:100%}
+.mp-ay{fill:#c9a86a;fill-opacity:0;cursor:pointer;transition:fill-opacity .15s}
+.mp-ay.sel{fill-opacity:.22}
+.mp-tools{position:fixed;left:10px;right:10px;bottom:calc(94px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;gap:2px;background:#fbf7ee;border-radius:16px;box-shadow:0 10px 26px rgba(60,44,18,.18);padding:8px 4px;z-index:35}
+.mp-tools[hidden]{display:none}
+.mp-tools button{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;color:#a9843c;font-size:11px;font-family:inherit;padding:4px 0}
+.mp-tools .ic{width:20px;height:20px}
+.mp-sheet-wrap{position:fixed;inset:0;z-index:80;display:flex;align-items:flex-end}
+.mp-sheet-back{position:absolute;inset:0;background:rgba(24,18,10,.45)}
+.mp-sheet{position:relative;width:100%;max-height:88vh;overflow:auto;background:#fffdf6;border-radius:22px 22px 0 0;padding:10px 16px calc(26px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .22s ease}
+.mp-sheet-wrap.on .mp-sheet{transform:none}
+.mp-sheet-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0 12px}
+.mp-sheet-title{font-size:16px;font-weight:700;color:#4a3a1c;flex:1;text-align:center}
+.mp-sheet-play,.mp-sheet-x{width:34px;height:34px;border-radius:50%;border:0;background:#f3ecdd;color:#a9843c;display:flex;align-items:center;justify-content:center}
+.mp-sheet-play .ic,.mp-sheet-x .ic{width:17px;height:17px}
+.mp-sheet-ayah{font-family:'Amiri Quran',serif;font-size:21px;line-height:2;text-align:center;color:#2a2318;padding:14px 8px;background:#fdf8ec;border-radius:14px}
+.mp-sheet-ayah.small{font-size:18px;line-height:1.9}
+.mp-anum{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;border:1.5px solid #c9a86a;color:#8a6a2a;font-family:'Tajawal',sans-serif;font-size:12px;font-weight:700;vertical-align:middle;margin:0 3px}
+.mp-sheet-src{text-align:center;font-size:12.5px;color:#9b8562;padding:8px 0 12px}
+.mp-rows{display:flex;flex-direction:column;gap:8px}
+.mp-row{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #f0e7cf;border-radius:14px;padding:13px 12px;font-family:inherit;font-size:14px;color:#3b3222;width:100%}
+.mp-row-t{flex:1;text-align:right}
+.mp-ri{width:18px;height:18px;color:#b08a3e}
+.mp-chev{width:16px;height:16px;color:#b9a684;transform:rotate(180deg)}
+.mp-recs{display:flex;flex-direction:column;gap:6px;max-height:62vh;overflow:auto}
+.mp-rec{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #f2ead8;border-radius:12px;padding:8px 10px;font-family:inherit;font-size:13.5px;color:#3b3222;width:100%}
+.mp-rec .avatar{width:34px;height:34px;border-radius:50%;object-fit:cover;flex:0 0 auto}
+.mp-rec-n{flex:1;text-align:right}
+.mp-rec-b{font-size:11px;color:#a9843c;background:#f7edd6;border-radius:8px;padding:3px 7px}
+.mp-note-ta{width:100%;min-height:110px;border:1px solid #eadfc6;border-radius:14px;padding:12px;font-family:inherit;font-size:14px;background:#fff;color:#3b3222;resize:vertical;box-sizing:border-box}
+.mp-note-save{width:100%;margin-top:10px;background:#a9843c;color:#fff;border:0;border-radius:14px;padding:13px;font-family:inherit;font-size:14px;font-weight:600}
+.mp-foot{background:#fbf7ee}

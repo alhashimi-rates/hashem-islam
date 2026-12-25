@@ -10,7 +10,7 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET') return;
-  if (url.hostname === 'cdn.jsdelivr.net' && url.pathname.indexOf('mushaf-madani-cdn') !== -1) {
+  if (url.hostname === 'cdn.jsdelivr.net' && (url.pathname.indexOf('mushaf-madani-cdn') !== -1 || url.hostname === 'cdn.quran.ws')) {
     e.respondWith(caches.open('alhalim-mushaf-v1').then(c => c.match(e.request).then(hit => hit || fetch(e.request).then(r => { if (r.ok) c.put(e.request, r.clone()); return r; }).catch(() => hit))));
     return;
   }

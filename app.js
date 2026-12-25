@@ -2076,8 +2076,136 @@ function fitMushafLines() {
     size = Math.max(12, size * (box / max) * 0.98);
   }
 }
+/* ---------------- mushaf: svg pages + ayah interactions ---------------- */
+const MP_BASE = 'https://cdn.quran.ws/svg/pages/v1.1.1/hafs-kfqc/';
+const MP_PNG = (n) => `https://cdn.jsdelivr.net/gh/SakinaDevGroup/mushaf-madani-cdn@main/light/p${n}.png`;
+const MP_POLY = new Map();
+const MP_AUD = new Audio();
+let MP_SEL = null, MP_RECID = null, MP_SEQ = false, MP_ED = null;
+
+function mpPath(poly) {
+  const s = String(poly || '').trim();
+  if (!s) return '';
+  if (s.charAt(0) === 'M') return s;
+  const nums = s.match(/-?\d+(?:\.\d+)?/g) || [];
+  const pts = [];
+  for (let i = 0; i + 1 < nums.length; i += 2) pts.push(nums[i] + ' ' + nums[i + 1]);
+  return pts.length > 2 ? 'M ' + pts.join(' L ') + ' Z' : '';
+}
+async function mpPolys(page) {
+  if (MP_POLY.has(page)) return MP_POLY.get(page);
+  const r = await fetch(MP_BASE + pad3(page) + '.json');
+  if (!r.ok) throw new Error('poly');
+  const arr = await r.json();
+  const out = arr.map(x => ({ s: +x.surahNumber, a: +x.ayahNumber, d: mpPath(x.polygon) })).filter(x => x.d);
+  MP_POLY.set(page, out);
+  return out;
+}
+async function mpEditions() {
+  if (!MP_ED) { try { MP_ED = await loadJSON('reciter-ayah.json'); } catch (e) { MP_ED = {}; } }
+  return MP_ED;
+}
+async function mpAyahText(s, a) {
+  try { const d = await loadSurah(s); const x = d.ayahs.find(y => y.a === a); return x ? x.t : ''; } catch (e) { return ''; }
+}
+async function mpPlayAyah(s, a, seq) {
+  const ed = await mpEditions();
+  const folder = ed[String(MP_RECID || 123)] || 'Alafasy_128kbps';
+  MP_SEQ = !!seq;
+  MP_SEL = { s, a };
+  MP_AUD.src = `https://everyayah.com/data/${folder}/${pad3(s)}${pad3(a)}.mp3`;
+  try { await MP_AUD.play(); } catch (e) { toast('مش قادر أشغّل الصوت'); }
+}
+MP_AUD.addEventListener('ended', async () => {
+  if (!MP_SEQ || !MP_SEL) return;
+  try {
+    const d = await loadSurah(MP_SEL.s);
+    const next = MP_SEL.a + 1;
+    if (next <= d.ayahs.length) mpPlayAyah(MP_SEL.s, next, true);
+    else { MP_SEQ = false; toast('خلصت السورة'); }
+  } catch (e) { MP_SEQ = false; }
+});
+function mpSheet(html, mount) {
+  const w = document.createElement('div');
+  w.className = 'mp-sheet-wrap';
+  w.innerHTML = `<div class="mp-sheet-back"></div><div class="mp-sheet">${html}</div>`;
+  document.body.appendChild(w);
+  requestAnimationFrame(() => w.classList.add('on'));
+  const close = () => { w.classList.remove('on'); setTimeout(() => w.remove(), 220); };
+  const bk = w.querySelector('.mp-sheet-back'); if (bk) bk.onclick = close;
+  const xb = w.querySelector('[data-close]'); if (xb) xb.onclick = close;
+  if (mount) mount(w, close);
+  return close;
+}
+function mpTilawa(s, a, text, sName, onMore) {
+  mpSheet(`
+    <div class="mp-sheet-head">
+      <button class="mp-sheet-play" data-play>${icon('i-play')}</button>
+      <div class="mp-sheet-title">خيارات التلاوة</div>
+      <button class="mp-sheet-x" data-close>${icon('i-close')}</button>
+    </div>
+    <div class="mp-sheet-ayah">${esc(text)} <span class="mp-anum">${a}</span></div>
+    <div class="mp-sheet-src">${esc(sName)} ${a}</div>
+    <div class="mp-rows">
+      <button class="mp-row" data-one>${icon('i-play', 'ic mp-ri')}<span class="mp-row-t">الاستماع لهذه الآية فقط</span>${icon('i-back', 'ic mp-chev')}</button>
+      <button class="mp-row" data-from>${icon('i-list', 'ic mp-ri')}<span class="mp-row-t">بدء الاستماع من هذه الآية</span>${icon('i-back', 'ic mp-chev')}</button>
+      <button class="mp-row" data-more>${icon('i-list', 'ic mp-ri')}<span class="mp-row-t">المزيد من خيارات الاستماع</span>${icon('i-back', 'ic mp-chev')}</button>
+    </div>`, (w, close) => {
+    w.querySelector('[data-one]').onclick = () => { mpPlayAyah(s, a, false); toast('تلاوة ' + sName + ' — آية ' + a); };
+    w.querySelector('[data-from]').onclick = () => { mpPlayAyah(s, a, true); toast('تشغيل متتابع من آية ' + a); };
+    w.querySelector('[data-more]').onclick = () => { close(); onMore(); };
+    const pb = w.querySelector('[data-play]');
+    pb.onclick = async () => {
+      if (MP_AUD.paused) {
+        if (MP_AUD.src) { MP_AUD.play().catch(() => mpPlayAyah(s, a, MP_SEQ)); }
+        else mpPlayAyah(s, a, MP_SEQ);
+        pb.innerHTML = icon('i-pause');
+      } else { MP_AUD.pause(); pb.innerHTML = icon('i-play'); }
+    };
+  });
+}
+async function mpReciters(s, a, sName) {
+  const list = await ensureReciters();
+  const ed = await mpEditions();
+  const rows = list.map(r => {
+    const f = ed[String(r.id)];
+    return `<button class="mp-rec" data-id="${r.id}" data-f="${f || ''}">${reciterAvatar(r, 'avatar')}<span class="mp-rec-n">${esc(r.name)}</span><span class="mp-rec-b">${f ? 'آية بآية' : 'سورة كاملة'}</span></button>`;
+  }).join('');
+  mpSheet(`<div class="mp-sheet-head"><div class="mp-sheet-title">القرّاء</div><button class="mp-sheet-x" data-close>${icon('i-close')}</button></div><div class="mp-recs">${rows}</div>`, (w, close) => {
+    w.querySelectorAll('.mp-rec').forEach(b => b.onclick = () => {
+      MP_RECID = +b.dataset.id;
+      try { localStorage.setItem('mpRec', String(MP_RECID)); } catch (e) {}
+      const r = list.find(x => x.id === MP_RECID);
+      const nm = r ? r.name : '';
+      close();
+      if (b.dataset.f) { mpPlayAyah(s, a, true); toast('تلاوة ' + nm); }
+      else if (r && r.moshaf && r.moshaf[0]) { playSurah(r.moshaf[0].server, s, nm); toast('سورة كاملة بصوت ' + nm); }
+      else toast('القارئ ده مش متاح');
+    });
+  });
+}
+function mpNote(s, a, text) {
+  let all = {};
+  try { all = JSON.parse(localStorage.getItem('mpNotes') || '{}'); } catch (e) {}
+  const k = s + ':' + a;
+  mpSheet(`
+    <div class="mp-sheet-head"><div class="mp-sheet-title">ملاحظة على الآية</div><button class="mp-sheet-x" data-close>${icon('i-close')}</button></div>
+    <div class="mp-sheet-ayah small">${esc(text)} <span class="mp-anum">${a}</span></div>
+    <textarea class="mp-note-ta" id="mpNoteTa" placeholder="اكتب ملاحظتك على الآية">${esc(all[k] || '')}</textarea>
+    <button class="mp-note-save" id="mpNoteSave">حفظ الملاحظة</button>`, (w, close) => {
+    w.querySelector('#mpNoteSave').onclick = () => {
+      const v = w.querySelector('#mpNoteTa').value.trim();
+      if (v) all[k] = v; else delete all[k];
+      try { localStorage.setItem('mpNotes', JSON.stringify(all)); } catch (e) {}
+      close();
+      toast(v ? 'الملاحظة اتحفظت' : 'الملاحظة اتشالت');
+    };
+  });
+}
+
 async function viewMushaf(page) {
   app.innerHTML = spinner();
+  mpStopSheet();
   const idx = await loadJSON('q-index.json');
   page = Math.min(604, Math.max(1, page || 1));
   let surah = idx.filter(s => s.page <= page).pop() || idx[0];
@@ -2090,12 +2218,15 @@ async function viewMushaf(page) {
   }
   const juz = ayahs[0].j || 1;
   store.set('lastPos', { n: surah.n, name: surah.name, page, ayah: ayahs[0].a });
-  const mpImg = (n) => `https://cdn.jsdelivr.net/gh/SakinaDevGroup/mushaf-madani-cdn@main/light/p${n}.png`;
-  const body = `<img class="mushaf-img" src="${mpImg(page)}" alt="صفحة ${page} من مصحف المدينة" decoding="async">`;
+  try { const saved = localStorage.getItem('mpRec'); if (saved) MP_RECID = +saved; } catch (e) {}
+  const nameOf = (n) => { const x = idx.find(y => y.n === n); return x ? x.name.replace('سُورَةُ ', '').replace('سورة ', '').trim() : ''; };
+  let polys = [];
+  try { polys = await mpPolys(page); } catch (e) { polys = []; }
+  const hit = polys.map(p => `<path class="mp-ay" data-s="${p.s}" data-a="${p.a}" d="${p.d}"/>`).join('');
   let marks = [];
   try { marks = JSON.parse(localStorage.getItem('mpMarks') || '[]'); } catch (e) {}
   const marked = marks.indexOf(page) !== -1;
-  const surahName = esc(surah.name.replace('سُورَةُ ', '').replace('سورة ', '').trim());
+  const sName = nameOf(surah.n);
   app.innerHTML = `
     <div class="mp-top">
       <div class="mp-side">
@@ -2105,41 +2236,94 @@ async function viewMushaf(page) {
         <a class="mp-ic" href="#/search" aria-label="بحث">${icon('i-search')}</a>
       </div>
       <div class="mp-side">
-        <a class="mp-surah" href="#/quran/${surah.n}">${surahName}</a>
+        <a class="mp-surah" href="#/quran/${surah.n}">${esc(sName)}</a>
         <a class="mp-back" href="#/" aria-label="رجوع">${icon('i-back')}</a>
       </div>
     </div>
-    <div class="mushaf-page">
-      ${body}
+    <div class="mp-stage">
+      <img class="mushaf-img" src="${MP_BASE}${pad3(page)}.svg" alt="صفحة ${page} من مصحف المدينة" decoding="async">
+      <svg class="mp-hit" viewBox="0 0 345 550" preserveAspectRatio="none">${hit}</svg>
+    </div>
+    <div class="mp-tools" id="mpTools" hidden>
+      <button data-act="listen">${icon('i-play', 'ic')}<span>استماع</span></button>
+      <button data-act="note">${icon('i-pen', 'ic')}<span>ملاحظة</span></button>
+      <button data-act="stop">${icon('i-bookmark', 'ic')}<span>فاصل</span></button>
+      <button data-act="mark">${icon('i-flag', 'ic')}<span>علامة</span></button>
+      <button data-act="copy">${icon('i-copy', 'ic')}<span>نسخ</span></button>
+      <button data-act="share">${icon('i-share', 'ic')}<span>مشاركة</span></button>
     </div>
     <div class="mp-foot">
       <a class="mp-pg" href="#/mushaf/${Math.max(1, page - 1)}" aria-label="الصفحة السابقة">${icon('i-back', 'ic')}</a>
       <span class="mp-num">${page}</span>
       <a class="mp-pg" href="#/mushaf/${Math.min(604, page + 1)}" aria-label="الصفحة التالية">${icon('i-back', 'ic rev')}</a>
     </div>`;
-  [page + 1, page + 2, page - 1].forEach(n => { if (n >= 1 && n <= 604) { const im = new Image(); im.src = mpImg(n); } });
+  [page + 1, page + 2, page - 1].forEach(n => { if (n >= 1 && n <= 604) { const im = new Image(); im.src = MP_BASE + pad3(n) + '.svg'; } });
   const bmBtn = app.querySelector('#mpBm');
   if (bmBtn) bmBtn.onclick = () => {
     let m = [];
     try { m = JSON.parse(localStorage.getItem('mpMarks') || '[]'); } catch (e) {}
     const i = m.indexOf(page);
     if (i === -1) { m.push(page); toast('اتحفظت صفحة ' + page); } else { m.splice(i, 1); toast('اتشالت صفحة ' + page); }
-    localStorage.setItem('mpMarks', JSON.stringify(m));
+    try { localStorage.setItem('mpMarks', JSON.stringify(m)); } catch (e) {}
     bmBtn.classList.toggle('on', i === -1);
   };
-  const mpg = app.querySelector('.mushaf-page');
-  if (mpg) {
+  const tools = app.querySelector('#mpTools');
+  const stage = app.querySelector('.mp-stage');
+  let swiped = false;
+  const select = (s, a, el) => {
+    app.querySelectorAll('.mp-ay.sel').forEach(x => x.classList.remove('sel'));
+    if (el) el.classList.add('sel');
+    MP_SEL = { s, a };
+    tools.hidden = false;
+    tools.dataset.s = s;
+    tools.dataset.a = a;
+  };
+  app.querySelectorAll('.mp-ay').forEach(p => p.addEventListener('click', () => { if (swiped) return; select(+p.dataset.s, +p.dataset.a, p); }));
+  if (stage) stage.addEventListener('click', e => {
+    if (swiped) return;
+    if (e.target.closest('.mp-ay')) return;
+    app.querySelectorAll('.mp-ay.sel').forEach(x => x.classList.remove('sel'));
+    tools.hidden = true;
+  });
+  tools.querySelectorAll('button').forEach(b => b.onclick = async () => {
+    const s = +tools.dataset.s, a = +tools.dataset.a;
+    const act = b.dataset.act;
+    const text = await mpAyahText(s, a);
+    const nm = nameOf(s);
+    if (act === 'listen') mpTilawa(s, a, text, nm, () => mpReciters(s, a, nm));
+    else if (act === 'note') mpNote(s, a, text);
+    else if (act === 'stop') { try { localStorage.setItem('mpStop', JSON.stringify({ s, a, page })); } catch (e) {} toast('اتحفظ موضع الوقوف'); }
+    else if (act === 'mark') {
+      let m = [];
+      try { m = JSON.parse(localStorage.getItem('mpMarksA') || '[]'); } catch (e) {}
+      const k = s + ':' + a, i = m.indexOf(k);
+      if (i === -1) { m.push(k); toast('الآية اتحفظت في العلامات'); } else { m.splice(i, 1); toast('الآية اتشالت'); }
+      try { localStorage.setItem('mpMarksA', JSON.stringify(m)); } catch (e) {}
+    } else if (act === 'copy') {
+      const t = text + ' [' + nm + ': ' + a + ']';
+      if (navigator.clipboard) navigator.clipboard.writeText(t).then(() => toast('اتنسخ النص'), () => toast('النسخ مش متاح'));
+      else toast('النسخ مش متاح');
+    } else if (act === 'share') {
+      if (navigator.share) { navigator.share({ title: nm + ' ' + a, text }).catch(() => {}); }
+      else if (navigator.clipboard) { navigator.clipboard.writeText(text).then(() => toast('النص اتنسخ للمشاركة')); }
+    }
+  });
+  if (stage) {
     let sx = 0, sy = 0;
-    mpg.addEventListener('touchstart', e => { const t = e.touches[0]; sx = t.clientX; sy = t.clientY; }, { passive: true });
-    mpg.addEventListener('touchend', e => {
+    stage.addEventListener('touchstart', e => { const t = e.touches[0]; sx = t.clientX; sy = t.clientY; swiped = false; }, { passive: true });
+    stage.addEventListener('touchend', e => {
       const t = e.changedTouches[0]; const dx = t.clientX - sx, dy = t.clientY - sy;
       if (Math.abs(dx) < 55 || Math.abs(dy) > Math.abs(dx)) return;
+      swiped = true;
+      setTimeout(() => { swiped = false; }, 400);
       if (dx < 0 && page < 604) location.hash = '#/mushaf/' + (page + 1);
       else if (dx > 0 && page > 1) location.hash = '#/mushaf/' + (page - 1);
     }, { passive: true });
   }
-    addPages(1);
+  addPages(1);
 }
+function mpStopSheet() { document.querySelectorAll('.mp-sheet-wrap').forEach(x => x.remove()); }
+
 
 /* ---------------- learn prayer ---------------- */
 const WUDU_STEPS = [
