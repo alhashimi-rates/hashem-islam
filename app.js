@@ -1,4 +1,4 @@
-/* ༺☪ ألـحـلـيـم ☪༻ — كل ما يخص المسلم
+/* الحليم — كل ما يخص المسلم
    تصميم وتطوير: هاشم أحمد عبد الحليم */
 'use strict';
 
@@ -374,7 +374,7 @@ async function viewHome() {
     <div class="section-label">أقسام التطبيق</div>
     ${tilesHTML(SECTIONS)}
     <div class="orn-div"></div>
-    <div class="credit">༺☪ ألـحـلـيـم ☪༻ — كل ما يخص المسلم<br><b>تصميم وتطوير: هاشم أحمد عبد الحليم</b></div>`;
+    <div class="credit">الحليم — كل ما يخص المسلم<br><b>تصميم وتطوير: هاشم أحمد عبد الحليم</b></div>`;
 
   let current = { key: 'Isha', name: 'العشاء' };
   let timings = null;
@@ -1063,7 +1063,7 @@ async function viewAbout() {
   app.innerHTML = `<div class="page-head"><h1 class="page-title">عن التطبيق</h1></div>
     <div class="hero" style="text-align:center">
       <div style="position:relative">
-        <div style="font-size:26px;font-weight:700;color:var(--gold-soft)">༺☪ ألـحـلـيـم ☪༻</div>
+        <div style="font-size:26px;font-weight:700;color:var(--gold-soft)">الحليم</div>
         <div style="font-size:14px;opacity:.85;margin-top:4px">كل ما يخص المسلم</div>
         <div style="margin-top:12px;font-size:13px;opacity:.9">تصميم وتطوير<br><b style="font-size:16px;color:var(--gold-soft)">هاشم أحمد عبد الحليم</b></div>
       </div>
