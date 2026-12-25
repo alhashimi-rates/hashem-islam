@@ -2233,7 +2233,7 @@ async function viewMushaf(page) {
     <div class="mp-top">
       <div class="mp-side">
         <button class="mp-ic${marked ? ' on' : ''}" id="mpBm" aria-label="حفظ الصفحة">${icon('i-bookmark')}</button>
-        <a class="mp-chip" href="#/index">${icon('i-back', 'ic mp-chev')}<span>الجزء ${juz}</span></a>
+        <a class="mp-chip" href="#/index">${icon('i-back', 'ic mp-chev')}<span>الجزء ${arN(juz)}</span></a>
         <a class="mp-ic" href="#/index" aria-label="فهرس المصحف">${icon('i-grid')}</a>
         <a class="mp-ic" href="#/search" aria-label="بحث">${icon('i-search')}</a>
       </div>
