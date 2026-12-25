@@ -2325,8 +2325,10 @@ async function viewMushaf(page) {
   const hp = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
   if (hp[2] && /^s\d+$/.test(hp[2])) {
     const a2 = +hp[2].slice(1);
-    const el2 = app.querySelector('.mp-ay[data-a="' + a2 + '"]');
-    if (el2) select(+el2.dataset.s, a2, el2);
+    setTimeout(() => {
+      const el2 = app.querySelector('.mp-ay[data-a="' + a2 + '"]');
+      if (el2) select(+el2.dataset.s, a2, el2);
+    }, 500);
   }
   if (hp[2] && /^\d+$/.test(hp[2])) {
     const a = +hp[2];
