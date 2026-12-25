@@ -2106,7 +2106,7 @@ async function mpEditions() {
   return MP_ED;
 }
 async function mpAyahText(s, a) {
-  try { const d = await loadSurah(s); const x = d.ayahs.find(y => y.a === a); return x ? x.t : ''; } catch (e) { return ''; }
+  try { const d = await loadSurah(s); const x = d.ayahs.find(y => y.a === a); return x ? String(x.t).replace(/\s+/g, ' ').trim() : ''; } catch (e) { return ''; }
 }
 async function mpPlayAyah(s, a, seq) {
   const ed = await mpEditions();
@@ -2319,6 +2319,17 @@ async function viewMushaf(page) {
       if (dx < 0 && page < 604) location.hash = '#/mushaf/' + (page + 1);
       else if (dx > 0 && page > 1) location.hash = '#/mushaf/' + (page - 1);
     }, { passive: true });
+  }
+  const hp = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
+  if (hp[2] && /^\d+$/.test(hp[2])) {
+    const a = +hp[2];
+    const el = app.querySelector('.mp-ay[data-a="' + a + '"]');
+    if (el) {
+      select(+el.dataset.s, a, el);
+      const s = +el.dataset.s;
+      const text = await mpAyahText(s, a);
+      mpTilawa(s, a, text, nameOf(s), () => mpReciters(s, a, nameOf(s)));
+    }
   }
   addPages(1);
 }
